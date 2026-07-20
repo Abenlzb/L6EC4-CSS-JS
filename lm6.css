@@ -1,0 +1,3135 @@
+/*
+LongmanDictionaryOfContemporaryEnglish ( 6th, 52749hwd, EnEn and EnCh ) - optimize by abenl @Zhihu @freemdict @pdawiki
+#20160912 源文档为版本号20160912的LongmanDictionaryOfContemporaryEnglish6thEnEn（52749词）中附带的css和js文件
+#20221208 redesign / by aBenL @Zhihu @freemdict @pdawiki https://www.zhihu.com/people/wen-wu-5-22
+#20240818 update   / 针对 cdmaer@freemdict 的朗文6双解4.0 修改1（后来没空了）
+#20240818 update   / 针对 aBenL版本进行初步修改（大概率放弃了）
+#20260227 update   / 针对 cdmaer@freemdict 的朗文6双解4.0 修改2*/
+
+/* CSS基本知识：
+ -1.结构：选择器 { 属性: 值; }
+ -2.选择器：告诉浏览器要给哪个HTML元素改样式（比如.hw选class=hw的元素、span选所有span标签）
+    A B	空格	A 里任意后代 B
+    A > B	大于号	A 直接子元素 B
+    A + B	加号	A 紧挨着的下一个同级 B
+    A ~ B	波浪号	A 后面全部同级 B
+    AB	无符号	同时拥有 A 标签和 B 类名
+    A, B	逗号	同时选中 A、B 两种元素
+ -3.属性：要改的样式维度（比如color改颜色、font-size改字体大小）
+ -4.值：样式的具体设置（比如white、16px）
+ -5.关键：属性和值之间用:分隔，每条样式结尾加;，整体用{}包裹。 
+ -6.用 margin: -1px（针对元素整体位置）；
+		用 position: relative + top/left: -1px（针对元素内容位置）；
+		用 transform: translate(-1px, 0)（更灵活的位置偏移）
+ */
+
+/* 0.全局 */
+
+/* 0.1-自定义变量：通过在 :root 伪类上设置自定义属性，然后在整个文档需要的地方使用，可以减少这样的重复性
+声明一个自定义属性，属性名需要以两个减号（--）开始，
+欧陆词典不支持css变量，所以只能直接把变量值写在样式里了，虽然不太好维护，但也没办法了，先这样吧！！！
+以下颜色：数十六进制色值，英文单词为英文色值
+*/
+:root {
+  --bg_green: #c6edcc; /* 背景色，浅绿，
+  （欧陆词典采用的vip颜色，本人用着很舒服，本CSS基于该背景色搭配） */
+  --crossref_link: dodgerblue; /* 单词交叉引用的链接，道奇蓝*/
+  --gray: gray; /* 减弱使用，灰色：没有声音的图标 */
+  --div_border: Salmon; /* div边框，三文鱼色 */
+  --pos_link_fg: white; /* pos链接前景文字颜色，白色 */
+  --pos_link_bg: steelblue; /* pos链接背景，钢蓝色 */
+  --normal: MediumBlue; /* 一般着重颜色，中蓝色，单词名称、例句、序号 */
+  --emphatic: firebrick; /* 强调着重颜色，火砖色，9K词 */
+  --neutral1: ForestGreen; /* 中立字符1，森林绿 */
+  --neutral2: Gray; /* 中立字符2，黑色 */
+  --neutral3: black; /* 中立字符3，黑色 */
+  --pos: Green; /* 词性，绿色 */
+  --pos_bg: Beige; /* 词性背景，米色 */
+  --geo: HotPink; /* 地理说明，艳粉色 */
+  --Thesaurus: rebeccapurple; /* 同义词词典，深紫色 */
+}
+
+/* 0.2-统一注释掉：
+-1. L6中全文未找到标签的原版css有点的样式，
+span.keycollo{font-weight:bold;color:blue}
+.chwd .hw{color:white}
+.subheading
+
+
+
+
+-2. L6原版css的样式影响到手机或实际使用的
+span[onclick*="toggle"]{-webkit-touch-callout:none;-webkit-user-select:none;
+  -khtml-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+  万恶的“不能被选择”的根源找到了
+
+-3.手机显示不佳，删除所有：font-weight:lighter;
+*/
+
+/* 0.3-全文样式*/
+/* 0.3.1-换行:全部样式强制自动换行（不会超出容器宽度），且该规则优先级最高，无法被其他普通样式覆盖。*/
+* {
+  word-wrap: break-word !important; /* 强制自动换行，!important 规则时，此声明将覆盖任何其他声明 */
+}
+
+/* 0.3.2-全局背景色：护眼绿 #c6edcc，abnel新增*/
+body {
+  background: #c6edcc; /* 设置全局页面背景，欧陆vip浅绿是#c6edcc */
+  margin: 0; /* 清除默认边距，让背景铺满整个页面 */
+  min-height: 100dvh; /* 确保body高度至少占满视口，背景不中断 */
+}
+
+/* 0.3.3-HTML元素1- a：链接*/
+a {
+  color: dodgerblue; /* 链接文字颜色，道奇蓝 */
+  text-decoration: none; /* 链接文本装饰，无（去除下划线） */
+}
+a:hover {
+  text-decoration: underline; /* 鼠标悬浮时链接文本装饰，下划线 */
+}
+
+/* 0.3.4-HTML元素2- i：
+定义与文本中其余部分不同的部分，并把这部分文本呈现为斜体文本，被用来表示科技术语、成语俗语等。
+在L6中用于音标中的<i>ə</i>、和词类按钮的显示*/
+/* 默认浏览器的agent stylesheet中，标签i的字体样式就为斜体，这句可以不用了 */
+/* i {font-style: italic; } */
+
+/* 0.3.5-HTML元素3- img：图片*/
+img[src*="spkr_"] {
+  max-height: 1em; /* 图片最大高度，1个字体大小单位 */
+  margin-bottom: -3px; /* 图片底部外边距，-3像素（负值用于对齐） */
+  margin-left: 4px; /* 图片左侧外边距，2像素 */
+}
+img[src*="spkr_g"] {
+  max-height: 1em; /* 图片最大高度，1个字体大小单位 */
+  margin-bottom: 0; /* 图片底部外边距，0像素 */
+  margin-right: 4px; /* 图片左侧外边距，2像素 */
+}
+/*没有声音的图标*/
+.no-sound img {
+  border-width: 0px; /* 边框宽度：0像素（无视觉显示） */
+  border-style: solid; /* 边框样式：实线（必须声明，否则边框不显示） */
+  border-color: gray; /* 边框颜色：使用CSS变量定义的灰色 */
+  border-radius: 3px; /* 图片边框圆角，3像素 */
+  max-height: 0.9em; /* 图片最大高度，0.9个字体大小单位 */
+  text-decoration: line-through; /* 图片文本装饰，删除线（覆盖图标） */
+}
+
+/* 0.3.6-HTML元素6- span：同级下，第二个span开始，留间距 */
+span + span {
+  margin-left: 2px; /* 左侧外边距，2像素 */
+}
+
+/* 0.4.1-共性元素标签-pos：词性，分为noun\verb\adj\adv等多类
+  该标签在全文标注中偶尔出现，主要用于词性标注*/
+.pos {
+  font-style: italic; /* 字体样式，斜体 */
+  color: green; /* 文字颜色，绿色 */
+  font-weight: normal; /* 字体粗细，正常 */
+  padding: 0px 2px 0px 0px; /* 内边距，4值写法：上0px、右1px、下0px、左0px */
+  margin-left: 2px; /* 左侧外边距，1像素 */
+  border-radius: 5px; /* 边框圆角，2像素 */
+  border-style: solid; /* 边框样式，实线 */
+  border: 1px solid green; /* 边框样式，实线，颜色为绿色 */
+}
+
+/* 0.4.2-共性元素标签-geo：使用国家的说明，如【British English】，增加粉红文字方框*/
+.geo {
+  font-size: smaller; /* 字体大小，较小 */
+  font-style: italic; /* 字体样式，斜体 */
+  font-weight: normal; /* 字体粗细，正常 */
+  color: hotpink; /* 文字颜色，艳粉色 */
+  padding: 0px 1px 0px 0px; /* 内边距，4值写法：上0px、右1px、下0px、左0px */
+  border-radius: 5px; /* 边框圆角，2像素 */
+  border: 1px solid hotpink; /* 边框样式，实线，颜色为艳粉色 */
+}
+
+/* 0.4.3.0-共性元素标签-variant ：变体词形的模块，原来无，abenl新增 */
+.variant {
+  padding: 1px; /* 内边距，4值写法：上1px、右1px、下1px、左1px */
+  border-radius: 5px;
+  border: 1px solid black; /* 边框样式，实线，颜色为灰色 */
+}
+.variant:before {
+  content: "Variant: "; /* 伪元素内容，“Variant: ”文本 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: gray; /* 文字颜色，灰色 */
+  font-weight: normal; /* 字体粗细，正常 */
+  font-size: smaller; /* 字体大小，较小 */
+}
+/* 0.4.3.1-共性元素标签-variant ：变体词形的模块下，单词 
+  ？单词释义行8,出现“(written abbreviation ...)”，缩写形式 */
+.lexvar {
+  font-weight: bold;
+  border-radius: 5px;
+  background-color: LightGreen; /* 背景色，浅灰色 */
+  padding: 0 2px;
+}
+.lexvar ~ .neutral {
+  display: none;
+}
+
+/* 0.4.4-共性元素标签-registerlab：使用场合的说明，如【informal/British/American】，增加紫色文字方框
+  一般跟在单词后面，在Thesaurus按钮下，因为原L6EE版本截取LAA数据逻辑不好，会放在单词的下一行，见bad里的lacklustre*/
+.registerlab {
+  font-size: smaller; /* 字体大小，较小 */
+  font-style: italic; /* 字体样式，斜体 */
+  font-weight: normal; /* 字体粗细，正常 */
+  color: purple; /* 文字颜色，紫色 */
+  padding: 0px 2px 0px 2px; /* 内边距，4值写法：上0px、右1px、下0px、左0px */
+  border-radius: 5px; /* 边框圆角，2像素 */
+  border: 1px solid purple; /* 边框样式，实线，颜色为紫色 */
+}
+
+/* 0.4.5-共性元素标签-neutral：表示中性的标签，abenl新增 */
+.neutral {
+  font-style: italic; /* 字体样式，斜体 */
+  font-weight: normal; /* 字体粗细，正常 */
+  color: forestgreen; /* 文字颜色，森林绿 */
+  margin: 0 0.2rem 0 0.2rem; /* 外边距，4值写法：上0px、右0.2rem 、下0px、左0.2rem */
+}
+
+/* 0.4.6-共性元素标签-gram：单词特殊词性的分类补充，及物不及物、可数不可数。多见entryhead下第二行 */
+.gram {
+  font-size: smaller; /* 字体大小，较小 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: forestgreen; /* 文字颜色，绿色 */
+}
+
+/* 0.4.7-共性元素标签-thespropform：同义词的其他常用形式 */
+.thespropform {
+  display: block;
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  margin-left: 7px; /* 左侧外边距，7像素 */
+  margin-top: 5px;
+  padding: 0px 1px 0px 1px; /* 内边距，4值写法：上0px、右1px、下0px、左1px */
+  border-radius: 5px 5px 0 0; /* 边框圆角，5像素，左上、右上圆角 */
+  border-top: 1px solid black;
+  border-left: 1px solid black;
+  border-right: 1px solid black;
+}
+/*释义里的语法，原来无，增加语法前置说明*/
+.thespropform:before {
+  content: "ThesProperForm: "; /* 伪元素内容，“ThesProperForm: ”文本 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: gray; /* 文字颜色，灰色 */
+  font-weight: normal; /* 字体粗细，正常 */
+  font-size: smaller; /* 字体大小，较小 */
+}
+.thespropform ~ .neutral {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+}
+.thespropform ~ span.example,
+.thespropform ~ span.def,
+.thespropform ~ span.gloss {
+  display: block; /* 显示方式，块级（独占一行） */
+  margin-left: 7px; /* 左侧外边距，7像素 */
+  border-left: 1px solid black;
+  border-right: 1px solid black;
+}
+.thespropform ~ span:last-of-type {
+  border-radius: 0 0 5px 5px; /* 边框圆角，5像素，左下、右下圆角 */
+  border-bottom: 1px solid black;
+}
+
+/* 0.4.8-共性元素标签-colloinexa：突出例句中的词组搭配的单词，一般在顶部【COLLOCATIONS】按钮里，有些在例句里 */
+.colloinexa {
+  font-style: italic; /* 字体样式，斜体 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  color: Sienna; /* 文字颜色，赭石色 */
+}
+
+/* 0.5-元素简介：以下按照L6原版的普遍的HTML内容中，按照出现的（元素或标签）的级别和顺序进行分类。
+  HTML的根元素是按单词的不同词类PoS（part of speech，即noun、verb等的分类）进行划分，每个PoS包括：*/
+
+/* 1.0-一个一级<a>书签：无具体文本内容，只有一个name的属性，是顶部pos的跳转按钮的对象url地址，
+   即词类PoS的URL，用于本单词不同词类或整个词典中相互跳转使用（【name=】就是一个section书签），
+   必有/唯一（以下略），内容示范：
+      【<a name="6504937708254a64972bf4d4ccdfcc9d_LDOCE6_square_1"></a>】
+        （区别于2.2：其下一级也有一个二级<a>书签，少了一个_LDOCE6_，内容示范：
+        【<a name="6504937708254a64972bf4d4ccdfcc9d_square_1"></a>】）*/
+
+/* 2.0-一个1级根<div>元素：包含全部要显示的内容及样式，无class（以下简称“主div”）
+    里面存放该词类的所有文本内容（即每个单词的每个词类PoS都单独包含在一个独立<div>中）
+    <div>下的第二级主要包含3部分内容：
+    1-顶部pos的跳转按钮<div class="chwd">；
+    2-url定位<a ……>必有；
+    3-正式内容<span class="entry">必有*/
+div {
+  /*原来无。abenl新增，对独立一个div新增粉红框。后续用Python对原始HTML文本的该div增加标识，如div.root*/
+  margin: 1px; /* 外边距，4值写法：上右下左 */
+  padding: 2px; /* 内边距，4值写法：上右下左 */
+  border-radius: 10px; /* 边框圆角 */
+  border-style: solid; /* 边框样式，实线 */
+  border-width: 2px; /* 边框宽度 */
+  border-color: Salmon; /* 边框颜色，三文鱼色 */
+}
+
+/* 2.1-主div的下级之1（第一行）：<div class="chwd">，顶部pos的跳转按钮模块，多pos才有*/
+.chwd {
+  /* CSS常识：【.】是CSS类选择器标识，选择所有class属性包含"chwd" 的元素。
+  如需仅有"chwd" 的元素，使用【[class="chwd"]{ …… } 】*/
+  margin-top: 3px; /* 顶部外边距，3像素 */
+  border-style: none; /* 边框样式，无（隐藏边框） */
+}
+
+/* 2.1.1-chwd的下级之1（第一行）-1（单个）：跳转<a>模块，顶部pos的跳转按钮模块下的各个元素，
+每个元素包含跳转到的地址和词类的显示，内容示范：
+  <a href="entry://#6504937708254a64972bf4d4ccdfcc9d_LDOCE6_square_3"><i>verb</i></a>*/
+/* 1.默认样式 */
+.chwd > a {
+  display: inline-block; /* 显示方式，行内块级（可设置宽高/边距） */
+  color: white; /* 文字颜色，白色 */
+  background-color: steelblue; /* 背景色，钢蓝色 */
+  border-radius: 8px; /* 边框圆角，8像素 */
+  padding: 1px 5px 3px 5px; /* 内边距，4值写法：上2px、右5px、下3px、左5px */
+  margin-bottom: 3px; /* 底部外边距，3像素 */
+  text-decoration: none; /* 文本装饰，无（去除下划线） */
+  font-size: 80%; /* 字体大小，父元素的80% */
+}
+/* 2.当前pos下的焦点样式，匹配成功后切换的新样式，自定义外观，
+  abenl#260709新增，具体js函数见matchPosChangeChwdStyle，此方式取消下面的pos标签内容显示 */
+.chwd > a.pos-match-active {
+  display: inline-block; /* 显示方式，行内块级（可设置宽高/边距） */
+  color: white; /* 文字颜色，白色 */
+  background-color: ForestGreen; /* 背景色，火砖色 */
+  border-radius: 8px; /* 边框圆角，8像素 */
+  padding: 1px 5px 3px 5px; /* 内边距，4值写法：上2px、右5px、下3px、左5px */
+  margin-bottom: 3px; /* 底部外边距，3像素 */
+  text-decoration: underline; /* 文本装饰，无（去除下划线） */
+  font-size: 80%; /* 字体大小，父元素的80% */
+  font-weight: bold; /* 字体粗细，粗体 */
+}
+
+/* 2.2-主div的下级之2：二级/三级<a>书签（区别于1.0一级<a>少了一个_LDOCE6_）：无具体文本内容，只有一个name的属性，
+  每个POS下每个释义的URL链接定位，用于其他单词引用时跳转，内容示范：
+    <a name="6504937708254a64972bf4d4ccdfcc9d_square_1"></a>
+    <a name="6504937708254a64972bf4d4ccdfcc9d_square_1_s2"></a>*/
+
+/* 2.3-主div的下级之3：<span class="entry">【entry】板块入口
+  正式内容，包含3部分，必有/最少一个/不唯一：
+  1. entryhead基本信息
+  2. sense释义
+  3. tail尾部其他信息*/
+div > .entry {
+  /* line-height: 140%; */ /* 行高，字体大小的140% */
+  /* color: black; */ /* 文字颜色，黑色 */
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* 字体族，优先级：Helvetica Neue > Helvetica > Arial > 系统无衬线字体 */
+}
+/*① 「Helvetica Neue」（苹果系统 / 现代浏览器常用的无衬线字体）；
+  ② 「Helvetica」；
+  ③ 「Arial」（Windows 系统默认无衬线字体）；
+  ④ 系统默认（在bing只支持）的「无衬线字体（sans-serif）」； 
+  无衬线字体适合屏幕阅读，避免使用衬线字体（如 Times New Roman）*/
+
+/* 2.3.1-entry下之1（第二、三行）：单词头部信息：<span class="entryhead">
+  每个词类下单词解释正文的头部的前2行文本内容（基本信息和额外信息按钮），必有/不唯一/动词词组也有*/
+.entryhead {
+  line-height: 1.4; /* 增大行高，换行后更清晰 */
+} /* 原版无*/
+
+/* 2.3.1.1-entryhead下第二行，包括：单词名、音标、词性等信息 */
+
+/* 2.3.1.1.1-entryhead下第二行之1：headword（词目）单词名，不显示，必有/不唯一（Entry menu按钮里也有）
+  （250127经查，这个3级entry标签唯一）*/
+.hwd {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+}
+
+/* 2.3.1.1.2.1-entryhead下第二行之2-1：单词显示，hyphenation 
+  要显示添加了连字符【·】的单词字母，必有/不唯一（WORD ORIGIN也有）*/
+.hyphenation {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  font-size: 120%; /* 字体大小，父元素的120% */
+  color: MediumBlue; /* 文字颜色，中蓝色 */
+}
+/* 2.3.1.1.2.2-entryhead下第二行之2-2：frequent 表示该词为朗文交际9000词（朗文特色）
+  在hyphenation和homnum的class里出现*/
+.hyphenation.frequent {
+  color: firebrick; /* 文字颜色，火砖色 */
+}
+/* 2.3.1.1.2.3-entryhead下第二行之2-3：9K词频标记，hyphenation前面增加五角星，260713通过js脚本改为下面2-4
+  伪元素内容，五角星+空格，不能简单用.frequent:befor，因为其他地方，abenl新增 */
+/*.hyphenation.frequent:before {
+  content: "★ "; 
+} */
+
+/* 2.3.1.1.2.4-entryhead下第二行之2-4：9K词频标记，hyphenation前面增加，分别是：3K词、6K词、9K词，260713abenl新增
+  具体生成见lm6.js的convertLevelDotToLabel()函数  */
+.freq-level-tag {
+  display: inline-flex; /* 行内弹性布局，可同行显示同时支持flex居中 */
+  align-items: center; /* 垂直居中，配合padding微调文字下沉 */
+  justify-content: center; /* 水平方向居中内部文字 */
+  width: 2em; /* 调大宽度，放大圆圈 */
+  height: 1.8em; /* 调大高度 */
+  border-radius: 999px; /* 超大圆角，正方形转为圆形 */
+  background: firebrick; /* 背景色：砖红色关键字 */
+  color: Gold; /* 文字颜色：金色关键字 */
+  font-size: 0.6em; /* 缩小字体，文字更小 */
+  padding-top: 2px; /* 文字整体向下偏移 */
+  margin-right: 6px; /* 右侧外边距，与后方文字拉开6px间距 */
+  vertical-align: middle; /* 自身与同行文字垂直居中对齐 */
+  flex-shrink: 0; /* 禁止弹性容器压缩当前元素，固定圆形大小不变形 */
+  margin-top: -8px; /* 整体向上偏移8px */
+}
+
+/* 2.3.1.1.3-entryhead下第二行之3：homnum同形异义词的序号，按需有（homograph，相当于词性，如只有一个词类的则无）*/
+.homnum {
+  vertical-align: super; /* 垂直对齐方式，上标 */
+  font-size: 8pt; /* 字体大小，7点（pt单位） */
+  /* color: blue; 文字颜色，蓝色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+
+/* 2.3.1.1.4-entryhead下第二行之4：proncodes，音标模块，标注该词的音标 */
+.proncodes {
+  font-style: italic; /* 字体样式，斜体 */
+} /* 原版无，abenl新增 */
+/* 2.3.1.4.1-entryhead下第二行之4-1：neutral 中性字符，包括
+  【/】分隔符、【&】英美分隔、【;】其他分隔、【-】音节分隔等，必有/不唯一（如英美发音不一致时会有多个）
+  增加左右边距，调整说明字符的颜色与具体内容一致为深绿色 */
+.proncodes > .neutral {
+  margin: 0px 2px 0px 2px; /* 外边距，4值写法：上0px、右2px、下0px、左2px */
+  color: black; /* 文字颜色，黑色 */
+}
+/* 2.3.1.1.4.2-entryhead下第二行之4-2：pron 英式音标
+  默认的bre音标，如英式和美式一致，只显示这个音标 */
+.pron {
+  color: Green; /* 文字颜色，绿色 */
+} /* 原版无，abenl新增 */
+/* 2.3.1.1.4.3-entryhead下第二行之4-3：pronstrong 强调音标的说明字符：【strong】
+  强读形式（strong form），整个LM6有86个，如then；与之相对的日常弱读叫弱读形式（weak form）*/
+.pronstrong {
+  font-style: italic; /* 字体样式，斜体 */
+}
+/* 2.3.1.1.4.4-entryhead下第二行之4-4：amevarpron 美式音标 
+  表示英美发音不一致，肯定包括一个<span class="neutral"> $ </span>分隔符，后面单独显示ame音标，
+  如英美有相同重叠的，使用缩略表述（如remember /rɪˈmembə $ -ər/，
+  吐槽：纸质版为省字符，非常不便于美语人士，后续用Python对原始HTML文本进行优化 */
+.amevarpron {
+  color: blueviolet; /* 文字颜色，蓝紫色 */
+} /* 原版无，abenl新增 */
+
+/* 2.3.1.1.5-entryhead下第二行之5： level 和 tooltip ，单词总级别
+  朗文交际9000词的分类星标分三个级别，按需有（全字典共10601处）
+  （不明白为什么用2个class元素？tooltip在原版CSS中没有声明使用）
+  见2.3.1.1.2.4-entryhead下之2-4：260713abenl改为在hyphenation前面增加“3K词、6K词、9K词”   */
+/*.level {} */
+/*.tooltip {} 原来无，多余，后续用Python对原始HTML文本进行全删除*/
+
+/* 2.3.1.1.6-entryhead下第二行之5：freq ，必学单词的读 S 或 写 W 的级别，分三级，肯定是朗文交际9000词内
+  因为abenl作者词汇已经有一定量，所以无需掌握，默认不显示，如有需要的同学可以改display为block */
+.freq {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+  padding: 0px 2px 0px 1px; /* 内边距，4值写法：上0px、右2px、下0px、左1px */
+  border-radius: 2px; /* 边框圆角，2像素 */
+  border-style: solid; /* 边框样式，实线 */
+  border-width: 1px; /* 边框宽度，1像素 */
+  font-variant: small-caps; /* 字体变体，小型大写字母 */
+  font-size: 80%; /* 字体大小，父元素的80% */
+  color: red; /* 文字颜色，强调红色 */
+}
+
+/* 2.3.1.1.7-entryhead下第二行之7：pos ，单词的词性，分为noun\verb\adj\adv等多类 
+  abenl#260709更改为在顶部显示，具体js函数见matchPosChangeChwdStyle，此方式取消下面的pos标签内容显示 */
+.entryhead > .pos {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+}
+
+/* 2.3.1.1.8-entryhead下第二行之8：发音按钮，分别是bre和ame按钮，abenl修改了原mdd里的图片方便点击
+  包含一个<a>和其下的一个<img>，如：<a href="sound://hwd/bre/3/…….mp3"><img src="img/spkr_r.png"/></a> */
+
+/* 2.3.1.1.9-entryhead下第二行之9：AWL单词的说明*/
+.ac {
+  padding: 0px 2px 0px 1px; /* 内边距，4值写法：上0px、右2px、下0px、左1px */
+  border-radius: 2px; /* 边框圆角，2像素 */
+  border-style: solid; /* 边框样式，实线 */
+  border-width: 1px; /* 边框宽度，1像素 */
+  font-variant: small-caps; /* 字体变体，小型大写字母 */
+  font-size: 80%; /* 字体大小，父元素的80% */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  color: blue; /* 文字颜色，蓝色 */
+}
+
+/* 2.3.1.1.10.0-entryhead下第二行之10-0：inflections 单词特殊变化，包括
+  1.名词-特殊复数形式（plural form，如单词alto：altos）
+  2.动词-特殊变化形式（verb inflections，如单词go：went、gone、going、goes）
+  3.形容词-特殊比较级和最高级（comparative、superlative，如单词good：better、best）
+  以及辅助模块，包括
+  1.修饰inflections说明文字（如【past tense】、【comparative】、【plural】）
+  2.特殊形式的单词的音标模块（proncodes）
+  内容示范，如单词alto的特殊复数：
+  <span class="inflections">
+    <span class="neutral"> (</span>
+    <span class="pluralform">
+      <span class="italic">plural </span>altos</span>
+    <span class="neutral">)</span></span>
+  */
+.inflections {
+  /* abenl新增 */
+  font-style: italic; /* 字体样式，斜体 */
+  font-weight: normal; /* 字体粗细，正常 */
+  padding: 0px 2px 0px 0px; /* 内边距，4值写法：上0px、右1px、下0px、左0px */
+  margin-left: 2px; /* 左侧外边距，1像素 */
+  border-radius: 4px; /* 边框圆角，2像素 */
+  border-style: solid; /* 边框样式，实线 */
+  border-width: 1px; /* 边框宽度，1像素 */
+  border-color: SandyBrown; /* 边框颜色，绿色 */
+  background-color: beige; /* 背景色，米色 */
+}
+
+/* 2.3.1.1.10.1-entryhead下第二行之10-1：名词-特殊复数形式，abenl新增 */
+.pluralform {
+  color: Chocolate; /* 文字颜色， 巧克力色*/
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/* 2.3.1.1.10.1.1-entryhead下第二行之10-1-1：italic 修饰【plural】的样式，貌似其他地方没有这个标签？ */
+.italic {
+  color: forestgreen; /* 文字颜色，森林绿 */
+  font-style: italic; /* 字体样式，斜体 */
+  font-weight: normal; /* 字体粗细，正常 */
+}
+
+/* 2.3.1.1.10.2-entryhead下第二行之10-2：动词-特殊变化形式 */
+.pasttense, /* 过去式 past tense */
+.pastpart, /* 过去分词 past participle */
+.ptandpp, /* 过去式和过去分词 past tense and past participle */
+.presentpart, /* 现在进行时 present participle */
+.thirdpersonsingular, /* 第三人称单数 third person singular */
+.prespart, /* 现在分词 present participle */
+.t3perssing /* 第三人称单数 third person singular */ {
+  color: Chocolate; /* 文字颜色， 巧克力色*/
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+
+/* 2.3.1.1.10.3.1-entryhead下第二行之10-3-1：形容词-比较级*/
+.comp {
+  color: Peru; /* 文字颜色， 粉色*/
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/* 2.3.1.1.10.3.2-entryhead下第二行之10-3-2：形容词-最高级*/
+.superl {
+  color: Chocolate; /* 文字颜色， 巧克力色*/
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+
+/* 2.3.1.1.10.辅助模块1：infllab，修饰inflections说明文字（如【past tense】、【comparative】、【plural】）的样式 */
+.infllab {
+  font-style: italic; /* 字体样式，斜体 */
+  font-weight: normal; /* 字体粗细，正常 */
+  color: gray; /* 替换原生gray，柔和深灰，不刺眼 */
+  white-space: nowrap; /* 禁止单词拆分换行 */
+  display: inline-block; /* 显示方式，行内块级（可设置宽高/边距） */
+  padding: 0 3px; /* 左右微量内边距，文字不会紧贴括号 */
+}
+
+/* 2.3.1.1.10.辅助模块2：proncodes，音标模块，同2.3.1.4-entryhead下第二行之4 */
+
+/* 2.3.1.1.11-entryhead下第二行之11：gram，单词词性的分类补充，及物不及物、可数不可数。见上0.4.6 */
+
+/* ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  以上是entryhead下第二行的内容，下面是entryhead下第三行的内容
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^*/
+
+/* 2.3.1.2-entryhead下第三行：buttons，功能按钮的总模块入口*/
+.buttons {
+  display: flex;
+  flex-wrap: wrap; /* 空间不足自动换行，多行展示 */
+  gap: 2px; /* 按钮横向、纵向统一间距，替代按钮margin-right */
+  counter-reset: phrvenNO; /* 保留计数器 */
+  margin: 3px 0px 5px 0px; /* 外边距，4值写法：上3px、右0px、下3px、左0px */
+  line-height: 1.2; /* 行高，字体大小的120% */
+}
+
+/* 2.3.1.2.0.1-entryhead下第三行的按钮模板之1.1-popup-button：可点击，执行showAtLink(this)函数，弹出div.at-link模块
+  删除text-transform:uppercase，*/
+.popup-button {
+  background-color: lavender;
+  border-radius: 3px;
+  border: 1px solid slateblue;
+  color: slateblue;
+  font-size: 60%;
+  padding: 1px 2px;
+  text-decoration: none;
+  white-space: nowrap; /* 单个按钮文字不会内部换行 */
+  /* 删除 margin-right: 2px，间距交给父容器gap */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+/* 2.3.1.2.0.1-entryhead下第三行的按钮模板之1.2：鼠标悬浮的标签*/
+.popup-button:hover {
+  background-color: #dfe2f8; /* 背景色，浅蓝紫色（十六进制色值） */
+  cursor: pointer; /* 鼠标悬浮时光标样式，指针（手型） */
+}
+
+/* 2.3.1.2.0.2-entryhead下第三行的按钮模板之2.0：隐藏的div模块，通过js脚本的showAtLink(this)打开*/
+div.at-link {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+  border: 1px solid Salmon; /* 边框，0像素宽度、实线、浅灰色标准关键字，替代#e4e4e4 */
+  border-radius: 9px; /* 边框圆角，9像素 */
+  margin: 3px 0px 3px 0px; /* 外边距，4值写法：上3px、右0px、下3px、左0px */
+  background-color: honeydew; /* 标准浅薄荷绿，同色系分层，柔和不刺眼 */
+}
+
+/* 2.3.1.2.0.2-entryhead下第三行的按钮模板之2.1：div模块下的entry入口*/
+/*正文模块，abenl新增计数器，一个标签下，只能出现一次counter-reset，否则出错，可以多个标签*/
+.at-link > .entry {
+  margin: 0;
+  /* counter-reset: collNO phrNO; 重置计数器，同时重置collNO和phrNO，初始值均为0 */
+}
+
+/* 2.3.1.2.0.2.1-entryhead下第三行的按钮模板之2.1.1：弹出内容下各级的默认标题*/
+.popheader {
+  display: block; /* 显示方式，块级（独占一行） */
+  color: white; /* 文字颜色，白色，所以整行背景须填充颜色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  padding: 3px 2px 3px 2px;
+  margin: 2px;
+}
+
+/* 2.3.1.2.1-entryhead下第三行按钮模块下entry入口内，功能1：Entry menu，释义清单 */
+/*   ——1：标题-pope_menu，与按钮内容重叠，abenl觉得没有必要，隐藏了*/
+.popheader.pope_menu {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+  background-color: steelblue; /* 背景色，浅蓝色（十六进制色值） */
+  border-radius: 5px; /* 边框圆角，5像素 */
+  text-align: center; /* 文本对齐方式，居中 */
+}
+/*   ——2：正式内容入口-entrymenu*/
+/*.entrymenu {}原来无*/
+/*   ——2.1：正式内容入口下第一个元素是 hwd 标签，同2.3.1.1.1*/
+/*.hwd {}原来无*/
+/*   ——2.2：正式内容入口下第二个元素开始都是 menuitem 标签*/
+.menuitem {
+  display: block; /* 显示方式，块级（独占一行） */
+}
+/*   ——2.2.1：正式内容入口下第二个元素开始都是 menuitem 标签下内容之1：单词释义的序号，该标签sensenum与释义里一样，采用相同css
+.menuitem .sensenum {}*/
+/*   ——2.2.2：正式内容入口下第二个元素开始都是 menuitem 标签下内容之2：单词释义的指引概况，该标签signpost与释义里一样，采用相同css
+.menuitem .signpost {}*/
+/*   ——2.2.3：正式内容入口下第二个元素开始都是 menuitem 标签下内容之3：lexunit短句，该标签lexunit与释义里一样，采用相同css
+.menuitem .lexunit {}*/
+
+/* 2.3.1.2.2-entryhead下第三行按钮模块下entry入口内，功能2：Word Origin，词源 ，本模块css大部分由abenl新增*/
+/*   ——1：标题-popetym，与按钮内容重叠，abenl觉得没有必要，隐藏了*/
+.popheader.popetym {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+  background-color: green; /* 背景色，绿色 */
+}
+/*   ——2：hyphenation：该标签与第二行一样，采用相同css*/
+/*   ——3：homnum：该标签与第二行一样，采用相同css*/
+/*   ——4： etymology ：说明，与按钮内容重叠，abenl觉得没有必要，隐藏了*/
+.etymology {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+  margin-top: 9px; /* 顶部外边距，9像素 */
+}
+/*   ——5： etymsense ：正式内容模块*/
+.etymsense {
+  color: IndianRed; /* 文字颜色，印度红 */
+  font-style: italic; /* 字体样式，斜体 */
+}
+/*   ——5.1： etymsense ：正式内容模块之1：<span class="d"></span>，无用的一个元素，估计原版截取其他数据元时，没有删除所有多余的元素 */
+/*   ——5.2： etymsense ：正式内容模块之2：etymcentury 单词年代 etymology century*/
+.etymcentury {
+  color: black; /* 文字颜色，黑色 */
+}
+.etymcentury:before {
+  content: " >> Century: "; /* 伪元素内容，“Century: ”文本 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: IndianRed; /* 文字颜色，印度红 */
+}
+.etymcentury::after {
+  content: " , "; /* 伪元素内容，“Century: ”文本 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: IndianRed; /* 文字颜色，印度红 */
+}
+/*   ——5.3： etymlang ：正式内容模块之3：来源语言 etymology language*/
+.etymlang {
+  color: black; /* 文字颜色，黑色 */
+}
+.etymlang:before {
+  content: " Language: "; /* 伪元素内容，“Language: ”文本 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: IndianRed; /* 文字颜色，印度红 */
+}
+/*   ——5.4： etymorigin ：正式内容模块之4：单词原来的形式 etymology origin */
+.etymorigin {
+  font-style: italic; /* 字体样式，斜体 */
+  color: red; /* 文字颜色，黑色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+.etymorigin:before {
+  content: " ,Origin: "; /* 伪元素内容，“Origin: ”文本 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: IndianRed; /* 文字颜色，印度红 */
+  font-weight: normal; /* 字体粗细，正常 */
+}
+/*   ——5.5： etymrefhom ：正式内容模块之5：词源参考同音异义词 etymology reference homonyms */
+.etymrefhom {
+  font-size: 79%; /* 字体大小，父元素的79% */
+  vertical-align: super; /* 垂直对齐方式，上标 */
+  font-style: normal; /* 字体样式，正常（非斜体） */
+}
+.etymrefhom:before {
+  content: " ,reference homonyms: ";
+  font-style: italic; /* 字体样式，斜体 */
+  color: IndianRed; /* 文字颜色，印度红 */
+  font-weight: normal; /* 字体粗细，正常 */
+}
+/*   ——5.6： etymtran ：正式内容模块之6：参考同源词解释 etymology translation */
+.etymtran {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  color: green; /* 文字颜色，绿色 */
+}
+.etymtran:before {
+  content: " ,translation: ";
+  font-style: italic; /* 字体样式，斜体 */
+  color: IndianRed; /* 文字颜色，印度红 */
+  font-weight: normal; /* 字体粗细，正常 */
+}
+/*   ——5.0： 原版L6EE有的css，但实际mdx里无此类标签
+.etymrefhwd {  font-style: italic;}
+.etymbox {  margin-top: 1em;  display: block;} */
+
+/* 2.3.1.2.3-entryhead下第三行按钮模块下entry入口内，功能3：Examples，例句*/
+/*   ——1：标题-popexa （存在多个entry，标题不一样）*/
+.popheader.popexa {
+  background-color: firebrick; /* 背景色，红色 */
+  border-radius: 5px; /* 边框圆角，5像素 */
+  text-align: center; /* 文本对齐方式，居中 */
+}
+/*   ——2：分类的例句板块入口*/
+ul.exas {
+  margin-top: 0.4em; /* 顶部外边距，0.4个字体大小单位 */
+  margin-bottom: 0.5em; /* 底部外边距，0.5个字体大小单位 */
+  padding-left: 2em; /* 左侧内边距，2个字体大小单位 */
+  padding-right: 1em; /* 右侧内边距，1个字体大小单位 */
+  counter-reset: exNum; /* 初始化计数器 */
+  padding-left: 0; /* 清除浏览器默认左侧内边距，彻底靠左 */
+  margin-left: 0; /* 清除默认外边距 */
+}
+/*   ——2.1：分类的例句板块下每个例句 */
+ul.exas li {
+  font-style: italic;
+  color: RoyalBlue; /* 例句文字蓝色 */
+  list-style: none; /* 关闭原生序号，用伪元素自定义 */
+  position: relative; /* 伪元素定位相对父元素 */
+  padding-left: 24px; /* 给红色序号预留空间，数值微调控制缩进大小 */
+}
+ul.exas li::before {
+  /* 左侧红色补零序号 01、02... */
+  content: counter(exNum, decimal-leading-zero);
+  counter-increment: exNum;
+  position: absolute;
+  left: 0; /* 伪元素左侧对齐父元素 */
+  color: firebrick; /* 文字颜色，火砖色 */
+  font-style: normal; /* 数字不斜体，区分例句 */
+}
+/*   ——2.1.1：分类的例句板块下每个例句中的本单词 */
+.nodeword {
+  color: black; /* 文字颜色，黑色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+.nodeword:before {
+  content: " "; /* 伪元素内容，空格 */
+}
+.nodeword::after {
+  content: " "; /* 伪元素内容，空格 */
+}
+
+/* 2.3.1.2.3-entryhead下第三行按钮模块下entry入口内，功能3： Thesaurus ，同义词词典 */
+/*   ——1：标题-popthes （存在多个entry，标题不一样）*/
+.popheader.popthes {
+  background-color: rebeccapurple; /* 背景色， */
+  border-radius: 5px; /* 边框圆角，5像素 */
+  text-align: center; /* 文本对齐方式，居中 */
+}
+
+/*   ——2.0：不同Thesaurus的入口section */
+.popheader.popthes ~ .section {
+  counter-reset: thesNO; /* abenl增加，计数器名称为thesNO，初始值0 */
+  margin: 0;
+}
+
+/*   ——2.0.1：不同Thesaurus的入口section下之0： secheading ，二级（分类）标题，可能有，但Longman Language Activator必有*/
+.secheading {
+  display: block; /* 显示方式，块级（独占一行） */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  color: white; /* 文字颜色，白色 */
+  background-color: MediumPurple; /* 背景色，蓝紫色（十六进制色值） */
+  margin: 10px 2px 2px 2px; /* 外边距，4值写法：上2px、右0px、下2px、左0px */
+  padding: 3px 2px 3px 2px; /* 内边距，4值写法：上6px、右2px、下2px、左2px */
+  border-radius: 5px; /* 边框圆角，5像素 */
+  text-align: center; /* 文本对齐方式，居中 */
+}
+.thesaurus .secheading,
+.thesbox .secheading {
+  background-color: #a186bd;
+}
+
+/*   ——2.1：不同Thesaurus的入口section下之1 exponent，前面增加序号 */
+.section > .exponent:before {
+  counter-increment: thesNO; /* 计数器自增，每次+1 */
+  content: counter(thesNO, decimal-leading-zero) ""; /* 伪元素内容，计数器值（补零十进制）*/
+  color: MediumBlue; /* 文字颜色，紫色 */
+  margin-right: 5px; /* 右侧外边距，5像素 */
+}
+/*   ——2.2：不同Thesaurus的入口section下之2 exponent，各同义词入口 */
+.exponent {
+  /* 行内块，可设置宽高，同时自适应内部高度让边框包住div */
+  display: inline-block; /* 行内块，既能和前后文字同行，又能自适应内部高度 */
+  width: 100%;
+  box-sizing: border-box; /* 边框内缩，不会横向溢出 */
+  vertical-align: middle;
+  /* 你的边框样式 */
+  border: 1px solid Gray;
+  border-radius: 10px;
+  margin: 2px 0;
+  padding: 2px;
+}
+
+/*   ——2.2.1：不同Thesaurus的入口section下之2，各同义词入口下之1，箭头点击模块
+  点击执行js文件的toggle(this)函数，由于abenl经常查看，取消该按钮*/
+.expandable {
+  cursor: pointer; /* 光标样式，指针（手型） */
+}
+/*   ——2.2.1.1：不同Thesaurus的入口section下之2，各同义词入口下之1.1，箭头，由于abenl经常查看，取消该按钮*/
+.arrow {
+  display: none; /* 显示方式，隐藏（不渲染元素） */
+  color: #332; /* 文字颜色，深棕色（十六进制色值） */
+  border: 1px solid #666; /* 边框，1像素宽度、实线、深灰色（十六进制色值） */
+  border-radius: 2px; /* 边框圆角，2像素 */
+  font-size: smaller; /* 字体大小，更小（相对父元素） */
+}
+/*   ——2.2.1.2：不同Thesaurus的入口section下之2，各同义词入口下之1.2，exp，同义词名称
+  该样式标签还附加一个display标签，但原版无样式属性，不知道作用是什么，待查？ */
+.exp {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  color: rebeccapurple; /* 文字颜色，紫色 */
+  font-weight: bold;
+  background-color: thistle; /* 背景色，蓟色 */
+  padding: 1px 2px 1px 1px; /* 内边距，4值写法：上 */
+  border-radius: 4px;
+}
+/* .display {} 原版无样式属性 */
+
+/*   ——2.2.2：不同Thesaurus的入口section下之2，各同义词入口下之2，主内容*/
+.exponent > div.content {
+  /* display: none; 显示方式，隐藏（不渲染元素） ，由于abenl经常查看，取消*/
+  border-width: 0;
+}
+/*   ——2.2.2.1：不同Thesaurus的入口section下之2，各同义词入口下之2，主内容之1，定义，原版无，abenl新增 */
+.def {
+  font-style: italic; /* 字体样式，斜体 */
+  border-bottom: 1px dashed black; /* 下边框，1像素宽度、实线、浅灰色（十六进制色值） */
+}
+/*   ——2.2.2.2：不同Thesaurus的入口section下之2，各同义词入口下之2，主内容之2，例句。注意：样式标签同释义里的 */
+.exponent .example {
+  font-style: italic; /* 字体样式，斜体 */
+  color: RoyalBlue; /* 文字颜色，皇家蓝色 */
+}
+
+/*标题背景色*/
+.sensenum {
+  font-weight: bold; /* 字体样式，粗体 */
+  margin-right: 2px; /* 右侧外边距，2像素 */
+  color: HotPink; /* 文字颜色，三文鱼色 */
+  width: 2ch; /* ch单位：1ch = 半角0的宽度，2ch固定占2个半角字符位置 */
+  display: inline-block; /* 宽度生效 */
+  text-align: right; /* 数字靠右，空位在左侧，视觉对齐整齐 */
+}
+.wordset-unit {
+  display: block; /* 显示方式，块级（独占一行） */
+  color: red; /* 文字颜色，强调红色 */
+}
+.WS_href:before {
+  content: "WordSet: "; /* 伪元素内容，“WordSet: ”文本 */
+  font-style: italic; /* 字体样式，斜体 */
+  color: DeepSkyBlue; /* 文字颜色，深天蓝色 */
+}
+.wordset-name {
+  color: purple; /* 文字颜色，紫色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  font-style: italic; /* 字体样式，斜体 */
+  padding: 0px 1px 0px 0px; /* 内边距，4值写法：上0px、右1px、下0px、左0px */
+  border-radius: 2px; /* 边框圆角，2像素 */
+  border-style: solid; /* 边框样式，实线 */
+  border-width: 1px; /* 边框宽度，1像素 */
+  border-color: purple; /* 边框颜色，紫色 */
+  margin-right: 5px; /* 右侧外边距，5像素 */
+}
+/*释义中的单词的衍生词，原来无，增加前置说明"Derivative: "*/
+
+.phrvbs {
+  display: block; /* 显示方式，块级（独占一行） */
+  margin-top: 9px; /* 顶部外边距，9像素 */
+  margin-left: 5px; /* 左侧外边距，5像素 */
+}
+/*动词词组的模块*/
+.phrvbs .heading {
+  display: block; /* 显示方式，块级（独占一行） */
+  color: blue; /* 文字颜色，蓝色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*动词词组的说明*/
+.phrvbs {
+  counter-reset: phrvNO; /* 重置计数器，计数器名称为phrvNO，初始值0 */
+}
+/*entry下的子板块，新增计数器*/
+.phrvbs .menuitem:before {
+  font-weight: normal; /* 字体粗细，正常 */
+  counter-increment: phrvNO; /* 计数器自增，每次+1 */
+  content: counter(phrvNO, decimal-leading-zero) " : "; /* 伪元素内容，计数器值（补零十进制）+“ : ” */
+  color: blue; /* 文字颜色，蓝色 */
+}
+.phrv {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*动词词组的单词*/
+
+.hyphenation {
+  /* 复用上方.hyphenation样式，无新增属性 */
+}
+/*同上，单词第二行，本单词*/
+.homnum {
+  /* 复用上方.homnum样式，无新增属性 */
+}
+/*同上，单词第二行，本单词后的词性序号，上标*/
+
+/*单词第三行,单词顶部功能按钮,2-Verb Table,时态（tense）*/
+.verbtable {
+  margin-top: 0.4em; /* 顶部外边距，0.4个字体大小单位 */
+}
+.popverbs {
+  display: block; /* 显示方式，块级（独占一行） */
+  color: white; /* 文字颜色，白色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  background-color: #ec007d; /* 背景色，玫红色（十六进制色值） */
+  padding: 0px 3px 0px 3px; /* 内边距，4值写法：上0px、右3px、下0px、左3px */
+  margin-bottom: 5px; /* 底部外边距，5像素 */
+}
+/*标题文字div背景色*/
+.verbtable .lemma {
+  color: blue; /* 文字颜色，蓝色 */
+  font-size: 119%; /* 字体大小，父元素的119% */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+.verbtable table {
+  border-collapse: separate; /* 表格边框合并方式，分离（单元格边框独立） */
+  border-spacing: 0; /* 表格单元格间距，0像素 */
+  margin-top: 10px; /* 顶部外边距，10像素 */
+}
+.header {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  font-variant: small-caps; /* 字体变体，小型大写字母 */
+  color: white; /* 文字颜色，白色 */
+  background-color: #ec007d; /* 背景色，玫红色（十六进制色值） */
+}
+/*时态类别，增加底色，设置字体白色*/
+.verbtable .verb_form {
+  color: blue; /* 文字颜色，蓝色 */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+.verbtable .aux {
+  color: green; /* 文字颜色，绿色 */
+}
+/*auxiliary助动词，删除加粗，增加绿色*/
+.verbtable .geo {
+  font-style: italic; /* 字体样式，斜体 */
+  color: #d2d2d2; /* 文字颜色，浅灰色（十六进制色值） */
+  font-size: 100%; /* 字体大小，父元素的100% */
+  font-weight: normal; /* 字体粗细，正常 */
+}
+/*?*/
+.verbtable td {
+  padding: -1px 5px 0px 2px; /* 内边距，4值写法：上-1px（无效，浏览器忽略）、右5px、下0px、左2px */
+  border-style: solid; /* 边框样式，实线 */
+  border-width: 1px; /* 边框宽度，1像素 */
+  border-color: #d2d2d2; /* 边框颜色，浅灰色（十六进制色值） */
+}
+.verbtable td.col0 {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+.verbtable td.col1 {
+  font-style: italic; /* 字体样式，斜体 */
+}
+
+.last {
+  border-bottom-left-radius: 8px; /* 左下角边框圆角，8像素 */
+  border-bottom-right-radius: 9px; /* 右下角边框圆角，9像素 */
+}
+/*在section的最后有这个健*/
+
+/*，原来无*/
+.cnt {
+  /* 原版无样式属性 */
+}
+/*?，原来无*/
+
+.deft {
+  /* 原版无样式属性 */
+}
+/*中文释义（定义），原来无*/
+.defbold {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*同义词释义里的引用本身单词*/
+
+/*单词第三行,单词顶部功能按钮,5-Collocations-1，搭配*/
+.popheader.popcollo {
+  background-color: #0d3e99; /* 背景色，深蓝色（十六进制色值） */
+}
+/*标题背景色*/
+.tail {
+  /* 原版无样式属性 */
+}
+/*Collocations里第一个模块为tail，后面的为entry，原来无*/
+.popheader.popcollo ~ .tail,
+.popheader.popcollo ~ .entry,
+.popheader.popcollo ~ .section,
+.collobox > .section {
+  counter-reset: collNO; /* 重置计数器，计数器名称为collNO，初始值0 */
+}
+
+.collocate::before {
+  font-weight: normal; /* 字体粗细，正常 */
+  counter-increment: collNO; /* 计数器自增，每次+1 */
+  content: counter(collNO, decimal-leading-zero) " : "; /* 伪元素内容，计数器值（补零十进制）+“ : ” */
+}
+/*abenl新增计数器的序号*/
+.colloboxheading {
+  /* 原版无样式属性 */
+}
+/*模块的头部文字，原来无*/
+.collocate {
+  display: block; /* 显示方式，块级（独占一行） */
+  margin-left: 10px; /* 左侧外边距，10像素 */
+}
+/*搭配各板块的子板块，删除;margin-top:4px*/
+.collocate.inline {
+  display: inline; /* 显示方式，行内（与其他元素同行） */
+}
+.colloc {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*搭配的单词*/
+.collo {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*搭配的单词*/
+COLLOCEN {
+  /* 原版无样式属性 */
+}
+/*搭配的单词（英文）*/
+COLLOC {
+  margin-left: 4px; /* 左侧外边距，4像素 */
+  color: DimGray; /* 文字颜色，暗灰色 */
+}
+/*搭配的单词（中文），增加灰色*/
+COLLOTEN {
+  /* 原版无样式属性 */
+}
+/*搭配的单词短语（英文）*/
+COLLOT {
+  margin-left: 4px; /* 左侧外边距，4像素 */
+  color: DimGray; /* 文字颜色，暗灰色 */
+}
+/*搭配的单词短语（中文），增加灰色*/
+.collt {
+  /* 原版无样式属性 */
+}
+/*搭配的翻译，原来无*/
+.entry div.content {
+  /* 复用上方.entry div.content样式，无新增属性 */
+}
+
+.content {
+}
+/*点击后出现的文本板块，同上*/
+.example {
+  /* 原版无样式属性 */
+}
+/*英文例句，增加每个例句左边缩进，同上*/
+/*.collocations .colloc{display:inline-block;font-weight:bold;margin-left:-3px}
+.collocations .last{margin-bottom:19px}
+.collocations .section{margin-bottom:9px}无此class*/
+/*单词第三行,单词顶部功能按钮,5-Collocations-2，搭配-常见错误*/
+.errorbox {
+  display: block; /* 显示方式，块级（独占一行） */
+}
+/*大模块*/
+.secheading {
+  /* 复用上方.secheading样式，无新增属性 */
+}
+/*子标题，同上*/
+.error {
+  /* 原版无样式属性 */
+}
+/*小模块，原来无*/
+ErrorEN {
+  /* 原版无样式属性 */
+}
+/*常见错误的英文*/
+span.warning {
+  font-style: normal; /* 字体样式，正常（非斜体） */
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  color: red; /* 文字颜色，红色 */
+  text-decoration: none; /* 文本装饰，无 */
+}
+/*常见错误前的三角形*/
+.badcollo {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  text-decoration: line-through; /* 文本装饰，删除线 */
+}
+/*常见错误的错误内容*/
+.goodcollo {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*常见错误的正确内容*/
+Error {
+  margin-left: 4px; /* 左侧外边距，4像素 */
+  color: DimGray; /* 文字颜色，暗灰色 */
+}
+/*常见错误的中文，增加灰色*/
+.collgloss {
+  font-weight: normal; /* 字体粗细，正常 */
+  font-style: normal; /* 字体样式，正常（非斜体） */
+  color: ForestGreen; /* 文字颜色，深绿色 */
+}
+/*coll里的注释gloss，出现“(= ...)”，新增深绿色*/
+/*单词第三行,单词顶部功能按钮,6-Phrases，习惯短语*/
+.popheader.popphrase {
+  background-color: purple; /* 背景色，紫色 */
+}
+.phrase {
+  display: block; /* 显示方式，块级（独占一行） */
+}
+.popheader.popphrase ~ .entry {
+  counter-reset: phrNO; /* 重置计数器，计数器名称为phrNO，初始值0 */
+}
+/*正文模块，abenl新增计数器*/
+.phrase::before {
+  font-weight: normal; /* 字体粗细，正常 */
+  counter-increment: phrNO; /* 计数器自增，每次+1 */
+  content: counter(phrNO, decimal-leading-zero) " : "; /* 伪元素内容，计数器值（补零十进制）+“ : ” */
+}
+/*abenl新增计数器的序号*/
+.phrasetext {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+.text {
+  /* 原版无样式属性 */
+}
+/*没有更多展开内容的短语，原来无*/
+.entry div.content {
+  /* 复用上方.entry div.content样式，无新增属性 */
+}
+/*点击后出现的文本板块，同上*/
+ul.exas {
+  /* 复用上方ul.exas样式，无新增属性 */
+}
+/*点击后出现的文本板块，同上*/
+ul.exas li {
+  /* 复用上方ul.exas li样式，无新增属性 */
+}
+/*li形式各例句，同上*/
+.nodeword {
+  /* 复用上方.nodeword样式，无新增属性 */
+}
+/*例句中的本单词，同上*/
+/*单词第三行,单词顶部功能按钮,7-Word family，单词家族*/
+.popheader.popwf {
+  background-color: #ffd447; /* 背景色，浅黄色（十六进制色值） */
+}
+.wf {
+  /* 原版无样式属性 */
+}
+/*单词家族的模块，原来无*/
+.group {
+  margin-top: 9px; /* 顶部外边距，9像素 */
+}
+/*单词家族的模块下的分支，增加回车;display:block，增加边框*/
+.group .pos {
+  /* 复用上方.pos样式，删除font-weight:bold */
+}
+/*单词家族的模块下的分支的词性，删除font-weight:bold;*/
+.w {
+  margin: 1px 0px 2px 5px; /* 外边距，4值写法：上1px、右0px、下2px、左5px */
+  padding: 0px 1px 0px 1px; /* 内边距，4值写法：上0px、右1px、下0px、左1px */
+  border-radius: 2px; /* 边框圆角，2像素 */
+  border-style: solid; /* 边框样式，实线 */
+  border-width: 1px; /* 边框宽度，1像素 */
+  border-color: MidnightBlue; /* 边框颜色，午夜蓝 */
+  display: table; /* 显示方式，表格（类似table标签） */
+}
+/*单词家族的模块下的分支的各个单词，删除，增加左右边距*/
+.wfwd {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*各个单词，原来无*/
+/*.wfwd:before{content:" "}新增，修复手机长按单词与翻译一起选的问题*/
+.w .opp .wfwd {
+  font-weight: normal; /* 字体粗细，正常 */
+  color: MidnightBlue; /* 文字颜色，午夜蓝 */
+}
+/*单词家族的模块下的分支的各个单词的反义词，不加粗*/
+.w .opp {
+  border-style: none; /* 边框样式，无（隐藏边框） */
+}
+/*单词家族的模块下的分支的各个单词的反义词，删除原来的边框*/
+
+/*单词第三行,单词顶部功能按钮,8-word sets，同类单词集*/
+.popheader.popthes {
+  /* 复用上方.popheader.popthes样式，无新增属性 */
+}
+/*标题背景色，同4-Thesaurus*/
+.category {
+  /* 原版无样式属性 */
+}
+/*类别的模块，原来无*/
+.ws-head {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+  color: blue; /* 文字颜色，蓝色 */
+  font-size: large; /* 字体大小，大（相对父元素） */
+}
+/*类别的文字，调整字体*/
+.wsinfo {
+  display: block; /* 显示方式，块级（独占一行） */
+  margin-top: 1px; /* 顶部外边距，1像素 */
+  padding-left: 10px; /* 左侧内边距，10像素 */
+  font-style: italic; /* 字体样式，斜体 */
+  font-size: 80%; /* 字体大小，父元素的80% */
+  color: DimGray; /* 文字颜色，暗灰色 */
+  border-width: 1px; /* 边框宽度，1像素 */
+  border-color: dimgray; /* 边框颜色，暗灰色 */
+  border-radius: 3px; /* 边框圆角，3像素 */
+  border-style: dashed; /* 边框样式，虚线 */
+}
+/*WS单独显示后新增的有关WS统计信息，20230815新增*/
+.category div.content {
+  display: block; /* 显示方式，块级（独占一行） */
+  counter-reset: wswdNO; /* 重置计数器，计数器名称为wswdNO，初始值0 */
+}
+/*由于将词典的所有wordset抽出成独立单词显示，所以新增display:block；另新增序号；另外，在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
+.category div.content {
+  display: block; /* 显示方式，块级（独占一行） */
+  counter-reset: wswdNO; /* 重置计数器，计数器名称为wswdNO，初始值0 */
+  column-count: 6; /* 列数，6列（多列布局） */
+}
+/*20230907新增，由于将词典的所有wordset抽出成独立单词显示，所以调整display；另外，新增序号,在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
+
+/*单词第三行,单词顶部功能按钮,0-Entry menu，释义清单*/
+
+.phrvbs {
+  display: block;
+  margin-top: 9px;
+  margin-left: 5px;
+}
+/*动词词组的模块*/
+.phrvbs .heading {
+  display: block;
+  color: blue;
+  font-weight: bold;
+}
+/*动词词组的说明*/
+.phrvbs {
+  counter-reset: phrvNO;
+}
+/*entry下的子板块，新增计数器*/
+.phrvbs .menuitem:before {
+  font-weight: normal;
+  counter-increment: phrvNO;
+  content: counter(phrvNO, decimal-leading-zero) " : ";
+  color: blue;
+}
+.phrv {
+  font-weight: bold;
+}
+/*动词词组的单词*/
+
+/*单词第三行,单词顶部功能按钮,2-Verb Table,时态（tense）*/
+.verbtable {
+  margin-top: 0.4em;
+}
+.popverbs {
+  display: block;
+  color: white;
+  font-weight: bold;
+  background-color: #ec007d;
+  padding-left: 3px;
+  margin-bottom: 5px;
+}
+/*标题文字div背景色*/
+.verbtable .lemma {
+  color: blue;
+  font-size: 119%;
+  font-weight: bold;
+}
+.verbtable table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 10px;
+}
+.header {
+  font-weight: bold;
+  font-variant: small-caps;
+  color: white;
+  background-color: #ec007d;
+}
+/*时态类别，增加底色，设置字体白色*/
+.verbtable .verb_form {
+  color: blue;
+  font-weight: bold;
+}
+.verbtable .aux {
+  color: green;
+}
+/*auxiliary助动词，删除加粗，增加绿色*/
+
+.verbtable td {
+  padding: -1px 5px 0px 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: #d2d2d2;
+}
+.verbtable td.col0 {
+  font-weight: bold;
+}
+.verbtable td.col1 {
+  font-style: italic;
+}
+
+.last {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 9px;
+}
+/*在section的最后有这个健*/
+
+.deft {
+}
+/*中文释义（定义），原来无*/
+.defbold {
+  font-weight: bold;
+}
+/*同义词释义里的引用本身单词*/
+
+/*单词第三行,单词顶部功能按钮,5-Collocations-1，搭配*/
+.popheader.popcollo {
+  background-color: #0d3e99;
+}
+/*标题背景色*/
+.tail {
+}
+/*Collocations里第一个模块为tail，后面的为entry，原来无*/
+
+.collocate::before {
+  font-weight: normal;
+  counter-increment: collNO;
+  content: counter(collNO, decimal-leading-zero) " : ";
+}
+/*abenl新增计数器的序号*/
+.colloboxheading {
+}
+/*模块的头部文字，原来无*/
+.collocate {
+  display: block;
+  margin-left: 10px;
+}
+/*搭配各板块的子板块，删除;margin-top:4px*/
+.collocate.inline {
+  display: inline;
+}
+.colloc {
+  font-weight: bold;
+}
+/*搭配的单词*/
+.collo {
+  font-weight: bold;
+}
+/*搭配的单词*/
+COLLOCEN {
+}
+/*搭配的单词（英文）*/
+COLLOC {
+  margin-left: 4px;
+  color: DimGray;
+}
+/*搭配的单词（中文），增加灰色*/
+COLLOTEN {
+}
+/*搭配的单词短语（英文）*/
+COLLOT {
+  margin-left: 4px;
+  color: DimGray;
+}
+/*搭配的单词短语（中文），增加灰色*/
+.collt {
+}
+/*搭配的翻译，原来无*/
+.entry div.content {
+}
+/*点击后出现的文本板块，同上*/
+.example {
+}
+/*英文例句，增加每个例句左边缩进，同上*/
+/*.collocations .colloc{display:inline-block;font-weight:bold;margin-left:-3px}
+.collocations .last{margin-bottom:19px}
+.collocations .section{margin-bottom:9px}无此class*/
+
+/*单词第三行,单词顶部功能按钮,5-Collocations-2，搭配-常见错误*/
+.errorbox {
+  display: block;
+}
+/*大模块*/
+.secheading {
+}
+/*子标题，同上*/
+.error {
+}
+/*小模块，原来无*/
+ErrorEN {
+}
+/*常见错误的英文*/
+span.warning {
+  font-style: normal;
+  font-weight: bold;
+  color: red;
+  text-decoration: none;
+}
+/*常见错误前的三角形*/
+.badcollo {
+  font-weight: bold;
+  text-decoration: line-through;
+}
+/*常见错误的错误内容*/
+.goodcollo {
+  font-weight: bold;
+}
+/*常见错误的正确内容*/
+Error {
+  margin-left: 4px;
+  color: DimGray;
+}
+/*常见错误的中文，增加灰色*/
+.collgloss {
+  font-weight: normal;
+  font-style: normal;
+  color: ForestGreen;
+}
+/*coll里的注释gloss，出现“(= ...)”，新增深绿色*/
+
+/*单词第三行,单词顶部功能按钮,6-Phrases，习惯短语*/
+.popheader.popphrase {
+  background-color: purple;
+}
+.phrase {
+  display: block;
+}
+
+/*正文模块，abenl新增计数器*/
+.phrase::before {
+  font-weight: normal;
+  counter-increment: phrNO;
+  content: counter(phrNO, decimal-leading-zero) " : ";
+}
+/*abenl新增计数器的序号*/
+.phrasetext {
+  font-weight: bold;
+}
+.text {
+}
+/*没有更多展开内容的短语，原来无*/
+.entry div.content {
+}
+/*点击后出现的文本板块，同上*/
+ul.exas {
+}
+/*点击后出现的文本板块，同上*/
+ul.exas li {
+}
+/*li形式各例句，同上*/
+.nodeword {
+}
+/*例句中的本单词，同上*/
+
+/*单词第三行,单词顶部功能按钮,7-Word family，单词家族*/
+.popheader.popwf {
+  background-color: #ffd447;
+}
+.wf {
+}
+/*单词家族的模块，原来无*/
+.group {
+  margin-top: 9px;
+}
+/*单词家族的模块下的分支，增加回车;display:block，增加边框*/
+.group .pos {
+}
+/*单词家族的模块下的分支的词性，删除font-weight:bold;*/
+.w {
+  margin: 1px 0px 2px 5px;
+  padding: 0px 1px 0px 1px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: MidnightBlue;
+  display: table;
+}
+/*单词家族的模块下的分支的各个单词，删除，增加左右边距*/
+.wfwd {
+  font-weight: bold;
+}
+/*各个单词，原来无*/
+/*.wfwd:before{content:" "}新增，修复手机长按单词与翻译一起选的问题*/
+.w .opp .wfwd {
+  font-weight: normal;
+  color: MidnightBlue;
+}
+/*单词家族的模块下的分支的各个单词的反义词，不加粗*/
+.w .opp {
+  border-style: none;
+}
+/*单词家族的模块下的分支的各个单词的反义词，删除原来的边框*/
+
+.category {
+}
+/*类别的模块，原来无*/
+.ws-head {
+  font-weight: bold;
+  color: blue;
+  font-size: large;
+}
+/*类别的文字，调整字体*/
+.wsinfo {
+  display: block;
+  margin-top: 1px;
+  padding-left: 10px;
+  font-style: italic;
+  font-size: 80%;
+  color: DimGray;
+  border-width: 1px;
+  border-color: dimgray;
+  border-radius: 3px;
+  border-style: dashed;
+}
+/*WS单独显示后新增的有关WS统计信息，20230815新增*/
+.category div.content {
+  display: block;
+  counter-reset: wswdNO;
+}
+/*由于将词典的所有wordset抽出成独立单词显示，所以新增display:block；另新增序号；
+  另外，在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
+.category div.content {
+  display: block;
+  counter-reset: wswdNO;
+  column-count: 6;
+}
+
+/* 补充：lm6-1中简化写法但选择器本身无新增，以下是纯样式精简但选择器共有的差异（非独有选择器，仅补充）：
+注：以下选择器在lm6中存在，但lm6-1的样式写法精简（如合并padding/margin、移除冗余注释换行），无新增选择器：
+body{background:#c6edcc}（lm6中写为background: bg_green; 语法错误）
+.chwd a{padding:2px 5px 3px;}（lm6中为padding:2px 5px 3px 5px;）
+.geo/.registerlab/.pos/.wordset-name{padding-left:0px;padding-right:1px;}
+（lm6中为padding:0px 1px 0px 0px;）
+.level/.freq/.ac{padding-left:1px;padding-right:2px;}（lm6中为padding:0px 2px 0px 1px;）
+.pasttense等{margin:0 2px 0 2px;}（lm6中为margin:0px 2px 0px 2px;）
+.popup-button{padding:2px 3px;}（lm6中为padding:2px 3px 2px 3px;）
+.at-link{background-color:rgba(199, 110, 6, 0.1)}（lm6中无此背景色）
+.at-link{display:none}（lm6中无此属性）
+*/
+
+/*单词第三行,单词顶部功能按钮,总*/
+
+.WS_href:before {
+  content: "WordSet: ";
+  font-style: italic;
+  color: DeepSkyBlue;
+}
+.wordset-name {
+  color: purple;
+  font-weight: bold;
+  font-style: italic;
+  padding-left: 0px;
+  padding-right: 1px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: purple;
+  margin-right: 5px;
+}
+/*释义中的单词的衍生词，原来无，增加前置说明"Derivative: "*/
+
+/*鼠标悬浮的标签*/
+.popup-button-hover {
+  background-color: #dfe2f8;
+  cursor: pointer;
+}
+
+/*单词顶部功能按钮div，默认关闭*/
+
+/*单词第三行,单词顶部功能按钮,0-Entry menu，释义清单*/
+
+.entrymenu {
+}
+/*原来无*/
+
+.phrvbs {
+  display: block;
+  margin-top: 9px;
+  margin-left: 5px;
+}
+/*动词词组的模块*/
+.phrvbs .heading {
+  display: block;
+  color: blue;
+  font-weight: bold;
+}
+/*动词词组的说明*/
+.phrvbs {
+  counter-reset: phrvNO;
+}
+/*entry下的子板块，新增计数器*/
+.phrvbs .menuitem:before {
+  font-weight: normal;
+  counter-increment: phrvNO;
+  content: counter(phrvNO, decimal-leading-zero) " : ";
+  color: blue;
+}
+.phrv {
+  font-weight: bold;
+}
+/*动词词组的单词*/
+
+/*单词第三行,单词顶部功能按钮,2-Verb Table,时态（tense）*/
+.verbtable {
+  margin-top: 0.4em;
+}
+.popverbs {
+  display: block;
+  color: white;
+  font-weight: bold;
+  background-color: #ec007d;
+  padding-left: 3px;
+  margin-bottom: 5px;
+}
+/*标题文字div背景色*/
+.verbtable .lemma {
+  color: blue;
+  font-size: 119%;
+  font-weight: bold;
+}
+.verbtable table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 10px;
+}
+.header {
+  font-weight: bold;
+  font-variant: small-caps;
+  color: white;
+  background-color: #ec007d;
+}
+/*时态类别，增加底色，设置字体白色*/
+.verbtable .verb_form {
+  color: blue;
+  font-weight: bold;
+}
+.verbtable .aux {
+  color: green;
+}
+/*auxiliary助动词，删除加粗，增加绿色*/
+
+.verbtable td {
+  padding: -1px 5px 0px 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: #d2d2d2;
+}
+.verbtable td.col0 {
+  font-weight: bold;
+}
+.verbtable td.col1 {
+  font-style: italic;
+}
+
+.last {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 9px;
+}
+/*在section的最后有这个健*/
+
+.deft {
+}
+/*中文释义（定义），原来无*/
+.defbold {
+  font-weight: bold;
+}
+/*同义词释义里的引用本身单词*/
+
+/*单词第三行,单词顶部功能按钮,5-Collocations-1，搭配*/
+.popheader.popcollo {
+  background-color: #0d3e99;
+}
+/*标题背景色*/
+.tail {
+}
+/*Collocations里第一个模块为tail，后面的为entry，原来无*/
+.popheader.popcollo ~ .tail,
+.popheader.popcollo ~ .entry,
+.popheader.popcollo ~ .section,
+.collobox > .section {
+  counter-reset: collNO;
+}
+/*正文模块，abenl新增计数器*/
+
+/*修正上行，一个标签下，只能出现一次counter-reset，否则出错，可以多个标签*/
+.collocate::before {
+  font-weight: normal;
+  counter-increment: collNO;
+  content: counter(collNO, decimal-leading-zero) " : ";
+}
+/*abenl新增计数器的序号*/
+.colloboxheading {
+}
+/*模块的头部文字，原来无*/
+.collocate {
+  display: block;
+  margin-left: 10px;
+}
+/*搭配各板块的子板块，删除;margin-top:4px*/
+.collocate.inline {
+  display: inline;
+}
+.colloc {
+  font-weight: bold;
+}
+/*搭配的单词*/
+.collo {
+  font-weight: bold;
+}
+/*搭配的单词*/
+COLLOCEN {
+}
+/*搭配的单词（英文）*/
+COLLOC {
+  margin-left: 4px;
+  color: DimGray;
+}
+/*搭配的单词（中文），增加灰色*/
+COLLOTEN {
+}
+/*搭配的单词短语（英文）*/
+COLLOT {
+  margin-left: 4px;
+  color: DimGray;
+}
+/*搭配的单词短语（中文），增加灰色*/
+.collt {
+}
+/*搭配的翻译，原来无*/
+.entry div.content {
+}
+/*点击后出现的文本板块，同上*/
+.example {
+}
+/*英文例句，增加每个例句左边缩进，同上*/
+/*.collocations .colloc{display:inline-block;font-weight:bold;margin-left:-3px}
+.collocations .last{margin-bottom:19px}
+.collocations .section{margin-bottom:9px}无此class*/
+/*单词第三行,单词顶部功能按钮,5-Collocations-2，搭配-常见错误*/
+.errorbox {
+  display: block;
+}
+/*大模块*/
+.secheading {
+}
+/*子标题，同上*/
+.error {
+}
+/*小模块，原来无*/
+ErrorEN {
+}
+/*常见错误的英文*/
+span.warning {
+  font-style: normal;
+  font-weight: bold;
+  color: red;
+  text-decoration: none;
+}
+/*常见错误前的三角形*/
+.badcollo {
+  font-weight: bold;
+  text-decoration: line-through;
+}
+/*常见错误的错误内容*/
+.goodcollo {
+  font-weight: bold;
+}
+/*常见错误的正确内容*/
+Error {
+  margin-left: 4px;
+  color: DimGray;
+}
+/*常见错误的中文，增加灰色*/
+.collgloss {
+  font-weight: normal;
+  font-style: normal;
+  color: ForestGreen;
+}
+/*coll里的注释gloss，出现“(= ...)”，新增深绿色*/
+/*单词第三行,单词顶部功能按钮,6-Phrases，习惯短语*/
+.popheader.popphrase {
+  background-color: purple;
+}
+.phrase {
+  display: block;
+}
+
+/*正文模块，abenl新增计数器*/
+.phrase::before {
+  font-weight: normal;
+  counter-increment: phrNO;
+  content: counter(phrNO, decimal-leading-zero) " : ";
+}
+/*abenl新增计数器的序号*/
+.phrasetext {
+  font-weight: bold;
+}
+.text {
+}
+/*没有更多展开内容的短语，原来无*/
+.entry div.content {
+}
+/*点击后出现的文本板块，同上*/
+ul.exas {
+}
+/*点击后出现的文本板块，同上*/
+ul.exas li {
+}
+/*li形式各例句，同上*/
+.nodeword {
+}
+/*例句中的本单词，同上*/
+/*单词第三行,单词顶部功能按钮,7-Word family，单词家族*/
+.popheader.popwf {
+  background-color: #ffd447;
+}
+.wf {
+}
+/*单词家族的模块，原来无*/
+.group {
+  margin-top: 9px;
+}
+/*单词家族的模块下的分支，增加回车;display:block，增加边框*/
+.group .pos {
+}
+/*单词家族的模块下的分支的词性，删除font-weight:bold;*/
+.w {
+  margin: 1px 0px 2px 5px;
+  padding: 0px 1px 0px 1px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: MidnightBlue;
+  display: table;
+}
+/*单词家族的模块下的分支的各个单词，删除，增加左右边距*/
+.wfwd {
+  font-weight: bold;
+}
+/*各个单词，原来无*/
+/*.wfwd:before{content:" "}新增，修复手机长按单词与翻译一起选的问题*/
+.w .opp .wfwd {
+  font-weight: normal;
+  color: MidnightBlue;
+}
+/*单词家族的模块下的分支的各个单词的反义词，不加粗*/
+.w .opp {
+  border-style: none;
+}
+/*单词家族的模块下的分支的各个单词的反义词，删除原来的边框*/
+
+.category {
+}
+/*类别的模块，原来无*/
+.ws-head {
+  font-weight: bold;
+  color: blue;
+  font-size: large;
+}
+/*类别的文字，调整字体*/
+.wsinfo {
+  display: block;
+  margin-top: 1px;
+  padding-left: 10px;
+  font-style: italic;
+  font-size: 80%;
+  color: DimGray;
+  border-width: 1px;
+  border-color: dimgray;
+  border-radius: 3px;
+  border-style: dashed;
+}
+/*WS单独显示后新增的有关WS统计信息，20230815新增*/
+.category div.content {
+  display: block;
+  counter-reset: wswdNO;
+}
+/*由于将词典的所有wordset抽出成独立单词显示，所以新增display:block；另新增序号；另外，在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
+.category div.content {
+  display: block;
+  counter-reset: wswdNO;
+  column-count: 6;
+}
+/*20230907新增，由于将词典的所有wordset抽出成独立单词显示，所以调整display；另外，新增序号,在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
+/*.WS_txt div.content{display:block;counter-reset:wswdNO}
+由于将词典的所有wordset抽出成独立单词显示，所以新增display:block；另新增序号；另外，在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
+div.content1 {
+  display: block;
+  margin: 4px 1px 5px 1px;
+  padding: 5px;
+  border-radius: 10px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: Gray;
+}
+/*释义模块，新增一个灰色框*/
+/*.wordset div.content{display:block;counter-reset:wswdNO;column-count:6}
+20230907新增，由于将词典的所有wordset抽出成独立单词显示，所以调整display；另外，新增序号,在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
+.wswd {
+  font-weight: bold;
+  display: block;
+}
+/*单词集中的单词，调整字体，删除换行*/
+.wswd::before {
+  font-weight: normal;
+  counter-increment: wswdNO;
+  content: counter(wswdNO, decimal-leading-zero) " : ";
+}
+/*单词集中的单词，abenl新增序号*/
+/*单词的图片*/
+.imgholder img {
+  max-height: 4em;
+}
+.imgholder {
+  cursor: pointer;
+  display: block;
+  margin-bottom: 0ex;
+  padding: 2px;
+  clear: both;
+}
+/*单词释义行0，基本内容*/
+.sense {
+  display: block;
+  margin: 4px 1px 5px 1px;
+  padding: 5px;
+  border-radius: 10px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: Gray;
+}
+/*释义模块，新增一个灰色框*/
+.subsense {
+  display: block;
+  margin: 7px 0 0 8px;
+}
+/*子释义模块，增加左和上边距*/
+.newline {
+}
+/*原来无，部分释义有，部分无，不明白*/
+
+.signpost {
+  font-weight: bold;
+  color: white;
+  background-color: DodgerBlue;
+  margin-left: 0.5em;
+  font-variant: small-caps;
+  text-transform: uppercase;
+  font-size: 80%;
+  padding: 1px 2px 1px 1px;
+  border-radius: 4px;
+}
+/*单词释义前置的类别说明（种类1）,signpost路标*/
+/*单词释义行11,lexunit短句*/
+.lexunit {
+  font-weight: bold;
+  margin-left: 0.4em;
+  padding-left: 3px;
+  padding-right: 3px;
+  border-radius: 4px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: grey;
+  background-color: LightSkyBlue;
+}
+/*单词释义前置的类别说明（种类2，区别于signpost），lexunit短句，增加方框*/
+.lexunit:before {
+  content: "LexUnit: ";
+  font-weight: normal;
+  font-style: italic;
+  color: gray;
+  font-size: 60%;
+}
+/*释义中的搭配例子，原来无，增加语法前置说明*/
+SIGNEN {
+}
+/*单词释义前的导航词的英文*/
+SIGN {
+  margin-left: 4px;
+}
+/*单词释义前的导航词的中文*/
+sigt {
+}
+/*?，原来无*/
+EN {
+  border-bottom: 0px dashed;
+}
+/*英文释义。以边框模式增加下划的虚线，原来是text-decoration:underline，但出问题啦！！！下划线会使欧路显示模糊，但CHROME正常！！！*/
+TRAN {
+  margin-left: 4px;
+  color: DimGray;
+  border-bottom: 1px dashed;
+  border-color: dimgray;
+}
+/*中文释义，以边框模式增加下划的虚线，改为深灰色*/
+/*TRAN:before{content:" "}新增，修复手机长按单词与翻译一起选的问题*/
+.nondv {
+  color: FireBrick;
+}
+/*非defining Vocabulary，原来无，增加颜色*/
+/*单词释义行1,同义反义词*/
+.syn {
+  font-weight: bold;
+  padding: 0px 1px 1px 1px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: DarkViolet;
+}
+/*同义词的样式，增加方框，改为暗紫色*/
+.opp {
+  font-weight: bold;
+  padding: 0px 1px 1px 1px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: DarkViolet;
+}
+/*反义词的样式，增加方框，改为暗紫色*/
+span.synopp {
+  font-variant: small-caps;
+  font-size: 79%;
+  color: DarkViolet;
+}
+/*同义反义词的说明，改为暗紫色，部分文字方框调到.syn*/
+.amequiv {
+  font-weight: bold;
+  padding: 0px 1px 1px 1px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: DarkViolet;
+}
+/*美国同义反义词的模块，增加文字方框*/
+.brequiv {
+  font-weight: bold;
+  padding: 0px 1px 1px 1px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: DarkViolet;
+}
+/*英国同义反义词的模块，增加文字方框*/
+/*.geo {}
+同上，单词使用国家说明，增加文字方框*/
+/*单词释义行2,例句*/
+.example {
+  font-style: italic;
+  display: block;
+  color: blue;
+  margin-left: 7px;
+  font-weight: normal;
+}
+/*英文例句，增加每个例句左边缩进，修正新增字体大小为正常*/
+EXAEN {
+}
+/*英文例句*/
+EXAMPLE {
+  margin-left: 4px;
+  font-style: normal;
+  color: DimGray;
+}
+/*例句的中文翻译，蓝色改为暗灰色*/
+.exat {
+}
+/*中文例句，原来无*/
+/*单词释义行3,语法*/
+.gramexa {
+}
+/*释义里的语法的模块，原来无*/
+.propform {
+  font-weight: bold;
+  display: block;
+}
+/*释义里的语法的文字*/
+.propform:before {
+  content: "ProperForm: ";
+  font-style: italic;
+  color: IndianRed;
+  font-weight: normal;
+}
+/*释义里的语法，原来无，增加语法前置说明*/
+.grammar {
+  display: block;
+}
+/*释义后的语法*/
+span.synopp {
+}
+/*同上，同义反义词的说明，改为暗紫色，部分文字方框调到.syn*/
+.expr {
+}
+/*同下，单词使用说明的子项的本单词*/
+tj {
+  margin: -1px 3px 0px 3px;
+  color: DimGray;
+}
+/*释义后的语法的说明的翻译，原来无，改为灰色，增加左右边距*/
+tj:before {
+  content: "(";
+}
+/**/
+tj:after {
+  content: ")";
+}
+/**/
+.badexa {
+  text-decoration: line-through;
+  font-style: italic;
+}
+/*错误语句，删除线*/
+.propformprep {
+  font-weight: bold;
+  display: block;
+}
+/*释义里的语法的文字*/
+.propformprep:before {
+  content: "ProperFormPrep: ";
+  font-style: italic;
+  color: IndianRed;
+  font-weight: normal;
+}
+/*释义里的语法（接介词），原来无，增加语法前置说明*/
+/*单词释义行4,see thesaurus at，参见同义词词典*/
+.thesref {
+  padding: 0px 1px 1px 1px;
+  border-radius: 5px 5px 5px 5px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: blue;
+}
+/*参见的模块，原来无，新增蓝色框*/
+.thesref span.thesaurus {
+  color: blue;
+  font-variant: small-caps;
+}
+/*参见的说明*/
+.thesaurus {
+}
+/*原来无*/
+.refhwd {
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  font-weight: bold;
+}
+/*参见的单词，增加加粗*/
+.thesref .refhwd {
+  color: blue;
+  font-weight: bold;
+}
+/*参见的单词*/
+.thesref .refhomnum {
+  color: blue;
+  font-weight: bold;
+}
+/*参见的单词的词性序号*/
+.refhomnum {
+  vertical-align: super;
+  font-size: 60%;
+}
+/*参见的单词的词性序号，删除【】*/
+.refsensenum {
+  font-size: 80%;
+}
+/*参见的单词的释义序号，删除【font-style:normal;font-variant:small-caps;text-transform:lowercase;】*/
+.thesref .newline {
+  display: block;
+}
+/*?，感觉少了个空格*/
+.thesaurus .section {
+  margin-bottom: 9px;
+}
+/*没找到实例?*/
+.thesaurus .sense {
+  padding-left: 2px;
+  padding-right: 3px;
+  margin-top: 0;
+}
+/*没找到实例?*/
+/*单词释义行5,出现“→ ... at”，交叉参见*/
+.crossref {
+  padding: 1px 5px 1px 5px;
+  border-radius: 5px 5px 5px 5px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: IndianRed;
+}
+/*交叉参见，原来无*/
+.crossref:before {
+  content: "CrossRef";
+  font-style: italic;
+  color: IndianRed;
+}
+/*abenl新增→前的说明"CrossRef"*/
+.reflex {
+  font-weight: bold;
+}
+.refhwd {
+}
+/*参见的单词，同上*/
+.refhomnum {
+}
+/*参见的单词，同上*/
+.refsensenum {
+}
+/*参见的单词，同上*/
+/*单词释义行6,出现“→ ... at”，相关的单词*/
+.relatedwd {
+  padding: 1px 5px 1px 5px;
+  border-radius: 5px 5px 5px 5px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: IndianRed;
+  font-weight: bold;
+}
+/*相关的单词*/
+.relatedwd:before {
+  content: "RelatedWd";
+  font-style: italic;
+  color: IndianRed;
+}
+/*abenl新增→前的说明"RelatedWd"*/
+/*单词释义行7,出现“(also ...)”，类似参见*/
+
+.orthvar {
+  font-weight: bold;
+}
+/*变化形式的其他单词*/
+.linkword {
+  font-style: italic;
+  color: ForestGreen;
+}
+/*变化形式的文字说明，改为绿色*/
+
+.linkword {
+}
+/*变化形式的文字说明，同上*/
+.abbr {
+  font-weight: bold;
+}
+/*变化形式之一：缩写*/
+/*单词释义行9，出现“(= ...)”,注释gloss*/
+.gloss {
+  font-weight: normal;
+  font-style: normal;
+  color: ForestGreen;
+}
+/*释义里的注释gloss，出现“(= ...)”，新增深绿色*/
+/*单词释义行10，出现“the written abbreviation of”,缩写的全称*/
+.fullform {
+  font-weight: bold;
+}
+/*全称的单词*/
+
+/*单词释义行12,动词词组*/
+.phrvbentry {
+  display: block;
+  margin: 4px 1px 5px 1px;
+  padding: 5px;
+  border-radius: 10px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: blue;
+}
+/*动词词组的总模块,新增一个蓝框*/
+/*.phrvbentry .sense{border-style:none}原来无，abenl增加，取消原来sense的灰色框
+.entryhead {
+}*/
+/*总（同第二行出现过），原来无*/
+.phrvbhwd {
+  font-weight: bold;
+  color: blue;
+  padding: 1px 2px 2px 2px;
+  border-radius: 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: blue;
+}
+/*动词词组的样式，增加了方框*/
+.object {
+  font-weight: normal;
+}
+/*动词词组的对象，原来少了"."*/
+/*.phrvbentry .sense{display:inline}abenl新增，本来想词组马上接释义，但有些词组是多个释义的，所以需要换行，此增加取消*/
+
+/*entry下的子板块，新增计数器*/
+.phrvbentry:before {
+  font-weight: normal;
+  counter-increment: phrvenNO;
+  content: counter(phrvenNO, decimal-leading-zero) " : ";
+  color: blue;
+}
+/*单词释义行13,Collocation Example，搭配例子*/
+.colloexa {
+  display: block;
+}
+/*释义中的搭配例子，删除display:block*/
+.colloexa:before {
+  content: "ColloExam: ";
+  font-style: italic;
+  color: IndianRed;
+}
+/*释义中的搭配例子，原来无，增加语法前置说明*/
+/*单词释义的尾部内容，在一个【<span>标签-类名tail】里*/
+.tail {
+}
+/*单词释义的尾部-1,单词的衍生词*/
+.runon {
+  display: block;
+  margin-top: 7px;
+}
+.runon:before {
+  content: "Derivative: ";
+  font-style: italic;
+  color: DeepSkyBlue;
+}
+/*释义中的单词的衍生词，原来无，增加前置说明"Derivative: "*/
+.deriv {
+  font-weight: bold;
+  color: blue;
+}
+/*单词释义行15,单词的提示*/
+.sense HintEN .hint {
+  text-decoration: underline;
+}
+/*单词提示的模块*/
+.hint {
+}
+/*原来无，增加下划线*/
+.hint:before {
+  content: "Hint";
+  color: red;
+}
+/*新增单词提示前的说明（英文）*/
+.hintbold {
+  font-weight: bold;
+}
+/*单词提示内容里的重点*/
+.sense HINT {
+  margin-left: 4px;
+  text-decoration: underline;
+  color: DimGray;
+}
+/*新增单词提示前的说明（中文），增加下划线和灰色*/
+.hintitalic {
+  display: block;
+  margin-left: 9px;
+  color: blue;
+}
+.hintitalic:before {
+  content: "Exam";
+}
+/*新增单词提示前的说明（英文）*/
+.hintitalic HintEN {
+  font-style: italic;
+}
+/*单词提示的例子*/
+.hintitalic HINT {
+  margin-left: 4px;
+  text-decoration: none;
+  color: DimGray;
+}
+/*新增单词提示前的说明（中文），增加下划线和灰色*/
+.hint .expl {
+  display: inline;
+}
+/*？*/
+/*单词释义行16,SPOKEN PHRASES，口语短语*/
+.spokensect {
+  display: block;
+  border-radius: 8px 9px 9px 9px;
+  border: 2px solid #00a2e8;
+}
+/*口语短语的模块，修正边框*/
+.spokensecthead {
+  display: block;
+  color: #01a2e8;
+  font-weight: bold;
+}
+/*口语短语的标题*/
+/*单词最后行,特殊释义的4种内容之1：USAGE-单词说明（LDOCE6++ En-Cn V3-0版本使用发现很对单词此部分的HTML代码缺少几个</span>导致页面出错）*/
+.tail {
+}
+/*同Collocation，原来无*/
+.usagebox {
+  display: block;
+  border-radius: 8px 9px 9px 9px;
+  border-style: solid;
+  border-width: 2px;
+  margin-bottom: 1ex;
+  margin-top: 1ex;
+}
+/*特殊释义的5种内容之：单词说明，删除clear:both;*/
+.usagebox {
+  background-color: #01a2e8;
+  border-color: #00a2e8;
+}
+/*单词使用说明的模块，由于原文件代码（LDOCE6++ En-Cn V3-0版本）问题，删除底色*/
+.heading {
+  display: block;
+  color: white;
+  font-weight: bold;
+  line-height: 119%;
+  padding: 3px;
+}
+/*单词使用说明的标题，改白色为边框颜色*/
+UsageEN {
+}
+/*单词使用说明的英文内容的模块，配合下面增加display:block;*/
+.expl {
+  padding: -1px 3px;
+  background-color: #e2f4fd;
+}
+/*单词使用说明的子项，由于原文件代码问题，统一所有背景颜色*/
+.expr {
+  font-weight: bold;
+}
+/*单词使用说明的子项的本单词*/
+Usage {
+  margin: -1px 3px 0px 3px;
+  color: DimGray;
+  background-color: #e2f4fd;
+}
+/*单词使用说明的中文内容的模块，新增灰色，删除clear:inline*/
+Usage:before {
+  content: "(";
+}
+/*新增*/
+Usage:after {
+  content: ")";
+}
+/*新增*/
+.usagebox .example {
+  font-style: italic;
+  display: block;
+  color: blue;
+  margin-left: 9px;
+  font-weight: normal;
+  background-color: #e2f4fd;
+}
+/*英文例句，增加每个例句左边缩进，修正新增字体大小为正常，特殊修正底色*/
+/*单词最后行,特殊释义的4种内容之2：COLLOCATIONS-搭配*/
+.tail {
+}
+/*同Collocation，原来无*/
+.collobox {
+  display: block;
+  border-radius: 8px 9px 9px 9px;
+  border-style: solid;
+  border-width: 2px;
+  margin-bottom: 1ex;
+  margin-top: 1ex;
+}
+/*特殊释义的5种内容之：搭配模块，删除clear:both;*/
+.collobox {
+  background-color: #0d3e99;
+  border-color: #1d3e99;
+}
+/*特殊释义的5种内容之：搭配模块*/
+.collobox .section {
+  background-color: #e1f4fd;
+}
+/*正文模块的底色*/
+.colloc.key {
+  color: blue;
+}
+/*应该没有此class*/
+.heading {
+}
+/*同Collocation，原来无*/
+/*.section .collocate{display:inline;margin-top:4px}一个搭配的板块，abenl新增，删除原本多余的display:block;*/
+/*单词最后行,特殊释义的4种内容之3：语法*/
+.tail {
+}
+/*同Collocation，原来无*/
+.grambox {
+  display: block;
+  border-radius: 8px 9px 9px 9px;
+  border-style: solid;
+  border-width: 2px;
+  margin-bottom: 1ex;
+  margin-top: 1ex;
+}
+/*特殊释义的5种内容，删除clear:both;*/
+.grambox {
+  background-color: #01adee;
+  border-color: #00adee;
+}
+.grambox .heading.newline {
+  background-color: #5cd0f6;
+}
+.grambox .expl,
+.grambox .compareword {
+  background-color: #e1f4fd;
+  display: block;
+  padding-left: 3px;
+}
+GramEN {
+}
+.expl {
+}
+/*同上*/
+.expr {
+}
+/*同上*/
+Gram {
+  margin: -1px 3px 0px 3px;
+  color: DimGray;
+}
+/*单词使用说明的中文内容的模块，新增灰色*/
+Gram:before {
+  content: "(";
+}
+/*新增*/
+Gram:after {
+  content: ")";
+}
+/*新增*/
+.cross {
+  color: red;
+  font-weight: bold;
+}
+/*错误的符号“✗”*/
+.badexa {
+}
+/*错误语句，同上，删除线*/
+.gramrefcont {
+  display: block;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  padding-left: 2px;
+  padding-bottom: 1px;
+  color: purple;
+}
+/*语法的分类指引，增加紫色*/
+.gramrefcont:before {
+  content: "GramRefCont: ";
+  font-style: italic;
+  color: IndianRed;
+  text-transform: none;
+  font-variant: none;
+}
+/*新增前置说明"GramRefCont: "*/
+.compareword {
+  padding-top: 4px;
+  padding-bottom: 5px;
+}
+/*语法的对比词模块*/
+.exp {
+}
+/*同上，同义词或对比词的单词，增加紫色*/
+.display {
+}
+/*，原来无*/
+.expl {
+}
+/*单词使用说明的子项，同上*/
+.expr {
+}
+/*单词使用说明的子项的本单词，同上*/
+tj {
+}
+/*同上，释义后的语法的说明的翻译，原来无，改为灰色，增加左右边距*/
+/*单词最后行,特殊释义的4种内容之4：THESAURUS-同义词词典*/
+.tail {
+}
+/*同Collocation，原来无*/
+.thesbox {
+  display: block;
+  border-radius: 8px 9px 9px 9px;
+  border-style: solid;
+  border-width: 2px;
+  margin-bottom: 1ex;
+  margin-top: 1ex;
+}
+/*特殊释义的5种内容，删除clear:both;*/
+
+.thesbox .section {
+  background-color: #e7e2f0;
+  counter-reset: theNO;
+}
+/*正文模块的底色，新增计数器*/
+/*.thesaurus .secheading,.thesbox .secheading{background-color:#a185bd}*/
+.heading {
+}
+/*同Collocation，.exponent {}原来无*/
+
+/*section下的例句板块，同上*/
+.section .exponent::before {
+}
+/*abenl新增计数器的序号，同上*/
+.thesbox {
+  background-color: #651d91;
+  border-color: #652d91;
+}
+/*单词最后行,特殊释义的4种内容之5：Register语域，单词使用方向*/
+.tail {
+}
+/*同Collocation，原来无*/
+.f1nbox {
+  display: block;
+  border-radius: 9px 9px 9px 9px;
+  border-style: solid;
+  border-width: 2px;
+  margin-bottom: 1ex;
+  margin-top: 1ex;
+}
+/*特殊释义的5种内容，删除clear:both;*/
+.f1nbox {
+  border-color: #00a2e8;
+  background-color: #e2f4fd;
+}
+/*语域框的颜色*/
+.f1nbox .heading {
+  color: #00a2e8;
+}
+/*语域的标题*/
+F1NEN {
+  text-decoration: underline;
+}
+/*语域的正文模块（英文）*/
+F1N {
+  margin-left: 5px;
+  color: DimGray;
+  text-decoration: underline;
+}
+/*语域的正文模块（中文）*/
+.dict-faq-about {
+}
+
+.abbr {
+  font-weight: bold;
+}
+.ac,
+.ac {
+  padding-left: 2px;
+  padding-right: 2px;
+  border-radius: 2px 2px 2px 2px;
+  border-style: solid;
+  border-width: 1px;
+  font-variant: small-caps;
+  font-size: 80%;
+  font-weight: bold;
+  color: blue;
+}
+.amequiv {
+  font-weight: bold;
+}
+.brequiv {
+  font-weight: bold;
+}
+.collo {
+  font-weight: bold;
+}
+
+.deriv {
+  font-weight: bold;
+  color: blue;
+}
+.errorbox {
+  display: block;
+}
+
+.fullform {
+  font-weight: bold;
+}
+.gloss,
+.collgloss {
+  font-weight: normal;
+  font-style: normal;
+  color: black;
+}
+.hintbold {
+  font-weight: bold;
+}
+.hintitalic {
+  font-style: italic;
+}
+
+.linkword {
+  font-style: italic;
+}
+object {
+  font-weight: normal;
+}
+.opp {
+  font-weight: bold;
+}
+.orthvar {
+  font-weight: bold;
+}
+.pastpart {
+  font-weight: bold;
+}
+.pasttense {
+  font-weight: bold;
+}
+.phrvbentry {
+  display: block;
+  margin-top: 10px;
+  margin-left: 10px;
+}
+.phrvbhwd {
+  font-weight: bold;
+  color: blue;
+}
+
+.prespart {
+  font-weight: bold;
+}
+.propform {
+  font-weight: bold;
+  display: block;
+}
+.propformprep {
+  font-weight: bold;
+  display: block;
+}
+.ptandpp {
+  font-weight: bold;
+}
+.refhomnum {
+  vertical-align: super;
+  font-size: 60%;
+}
+.refhwd,
+.refsensenum {
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: lowercase;
+}
+.refsensenum {
+  font-size: 80%;
+}
+.reflex {
+  font-weight: bold;
+}
+.relatedwd {
+  font-weight: bold;
+}
+.runon {
+  display: block;
+  margin-top: 8px;
+}
+.sense {
+  display: block;
+}
+
+.spokensect {
+  border-top: solid;
+  border-bottom: solid;
+  border-width: 2px;
+  display: block;
+  margin-bottom: 1ex;
+  clear: both;
+  margin-top: 1ex;
+  border-color: #00a2e8;
+  padding: 3px;
+}
+.spokensecthead {
+  display: block;
+  color: #00a2e8;
+  font-weight: bold;
+}
+.pronstrong {
+  font-style: italic;
+}
+.subsense {
+  display: block;
+}
+
+.syn {
+  font-weight: bold;
+}
+
+.cross {
+  color: red;
+  font-weight: bold;
+}
+
+.badexa {
+  text-decoration: line-through;
+  font-style: italic;
+}
+.hint .expl {
+  display: inline;
+}
+
+span.warning {
+  font-style: normal;
+  font-weight: bold;
+  color: red;
+}
+
+span.synopp {
+  padding-left: 3px;
+  padding-right: 3px;
+  border-radius: 2px 2px 2px 2px;
+  border-style: solid;
+  border-width: 1px;
+  font-variant: small-caps;
+  font-size: 80%;
+  font-weight: bold;
+  color: blue;
+}
+
+.collocate,
+.collocate.inline {
+  display: inline;
+}
+.expl {
+  display: block;
+  padding: 0 3px;
+}
+.colloc {
+  font-weight: bold;
+}
+.expr {
+  font-weight: bold;
+}
+.colloc.key {
+  color: blue;
+}
+span.keycollo {
+  font-weight: bold;
+  color: blue;
+}
+
+.goodcollo {
+  font-weight: bold;
+}
+.badcollo {
+  text-decoration: line-through;
+}
+.defbold {
+  font-weight: bold;
+}
+.thesref.newline {
+  display: block;
+}
+.heading.newline {
+  display: block;
+}
+.thesref span.thesaurus {
+  color: blue;
+  font-variant: small-caps;
+}
+.thesref .refhwd,
+.thesref .refhomnum {
+  color: blue;
+  font-weight: bold;
+}
+i {
+  font-style: italic;
+}
+.imgholder {
+  cursor: pointer;
+  display: block;
+  margin-bottom: 1ex;
+  padding: 2px;
+  clear: both;
+}
+.imgholder img {
+  max-height: 4em;
+}
+
+.popup-button-hover {
+  background-color: #dfe3f8;
+  cursor: pointer;
+}
+.popverbs {
+  display: block;
+  color: white;
+  font-weight: bold;
+  background-color: #ec008d;
+  padding-left: 3px;
+  margin-bottom: 5px;
+}
+.verbtable .lemma {
+  color: blue;
+  font-size: 120%;
+  font-weight: bold;
+}
+.verbtable table {
+  border-collapse: separate;
+  border-spacing: 1px;
+  margin-top: 10px;
+}
+.verbtable td {
+  padding: 0 5px 0 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: #d2d2d2;
+}
+.header {
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.verbtable td.col1 {
+  font-weight: bold;
+}
+.verbtable td.col2 {
+  font-style: italic;
+}
+
+.verbtable .aux {
+  font-weight: bold;
+}
+.verbtable .verb_form {
+  color: blue;
+  font-weight: bold;
+}
+.collocations .last {
+  margin-bottom: 20px;
+}
+.collocations .colloc {
+  display: inline-block;
+  font-weight: bold;
+  margin-left: -2px;
+}
+.collobox,
+.thesbox,
+.usagebox,
+.grambox,
+.f2nbox {
+  border-radius: 9px 9px 9px 9px;
+  border-style: solid;
+  border-width: 2px;
+  display: block;
+  margin-bottom: 1ex;
+  clear: both;
+  margin-top: 1ex;
+}
+.f2nbox {
+  border-color: #00a2e8;
+}
+.f2nbox .heading {
+  color: #00a2e8;
+}
+.heading {
+  color: white;
+  font-weight: bold;
+  line-height: 100%;
+  padding: 3px;
+}
+
+.last {
+  border-bottom-left-radius: 9px;
+  border-bottom-right-radius: 9px;
+}
+.thesbox {
+  background-color: #652d91;
+  border-color: #652d91;
+}
+
+.collobox {
+  background-color: #1d3e99;
+  border-color: #1d3e99;
+}
+
+.usagebox {
+  background-color: #00a2e8;
+  border-color: #00a2e8;
+}
+.usagebox .expl {
+  background-color: #e2f4fd;
+}
+.grambox {
+  background-color: #00adee;
+  border-color: #00adee;
+}
+.grambox .expl,
+.grambox .compareword {
+  background-color: #e2f4fd;
+  display: block;
+  padding-left: 3px;
+}
+.compareword {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+.gramrefcont {
+  display: block;
+  text-transform: lowercase;
+  font-variant: small-caps;
+  padding-left: 3px;
+  padding-bottom: 1px;
+}
+.thesaurus .sense {
+  padding-left: 3px;
+  padding-right: 3px;
+  margin-top: 0;
+}
+.thesaurus .section,
+.collocations .section {
+  margin-bottom: 10px;
+}
+
+.add_exa {
+  font-style: italic;
+  display: block;
+}
+
+.phrase {
+  display: block;
+}
+.phrasetext {
+  font-weight: bold;
+}
+
+.group,
+.w {
+  display: block;
+}
+.group .pos {
+  font-weight: bold;
+  display: block;
+}
+.item {
+  display: block;
+}
+.w {
+  font-weight: bold;
+}
+
+.popheader.popphrase {
+  background-color: purple;
+}
+.popheader.popcollo {
+  background-color: #1d3e99;
+}
+
+.popheader.popwf {
+  background-color: #ffd448;
+}
+
+.ws-head {
+  font-weight: bold;
+  color: blue;
+  font-size: larger;
+}
+.ws-head.ref {
+  display: block;
+  margin-top: 10px;
+}
+.wswd {
+  font-weight: bold;
+  display: block;
+}
+.cyan {
+  color: #00a2e8;
+  font-size: larger;
+}
+
+.grammar {
+  display: block;
+}
+.str {
+  font-size: large;
+  font-weight: bold;
+}
+
+.group {
+  margin-top: 10px;
+}
+
+.phrvbs {
+  display: block;
+  margin-top: 10px;
+  margin-left: 5px;
+}
+.phrvbs .heading {
+  display: block;
+  color: blue;
+  font-weight: bold;
+}
+.phrv {
+  font-weight: bold;
+}
+
+.grambox .heading.newline {
+  background-color: #6cd0f6;
+}
+
+.chwd .hw {
+  color: white;
+}
+.entry,
+.entry.lozenge,
+.verbtable {
+  margin-top: 0.5em;
+}
+
+span[onclick*="toggle"] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.hs0:before {
+  content: "‧";
+}
+.arrow {
+  color: #333;
+  border: 1px solid #666;
+  border-radius: 2px;
+  font-size: smaller;
+}
+.dict-faq img[src*="cover"] {
+  max-height: 8em;
+}
+.defcn {
+  margin-left: 5px;
+}
+expcn {
+  margin-left: 5px;
+  font-style: normal;
+}
+.collocn {
+  margin-left: 5px;
+}
+explcn {
+  margin-left: 5px;
+  font-style: normal;
+  display: block;
+}
+.gramcn {
+  margin-left: 5px;
+}
