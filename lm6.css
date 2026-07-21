@@ -204,7 +204,7 @@ span + span {
   margin-top: 5px; /* 顶部外边距，5像素 */
   padding: 0px 1px 0px 1px; /* 内边距，4值写法：上0px、右1px、下0px、左1px */
   border-radius: 5px 5px 0 0; /* 边框圆角，5像素，左上、右上圆角 */
-  border-top: 1px solid black;
+  border-top: 1px solid black; /* 边框样式，实线，颜色为黑色 */
   border-left: 1px solid black;
   border-right: 1px solid black;
 }
