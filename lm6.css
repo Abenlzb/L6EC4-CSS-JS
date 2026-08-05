@@ -60,8 +60,8 @@ LongmanDictionaryOfContemporaryEnglish ( 6th, 52749hwd, EnEn and EnCh ) - optimi
   --blue_7: lightblue; /* 浅蓝：chwd>a-bg/collo-bg/ */
 
   --red_1: red; /* 红色：freq */
-  --red_2: firebrick; /* 火砖红：frequent/freqtag-bg/popexa-bg/exas li-NO/colloc-NO/.w .opp .wfwd/opp及框/colloexa-be
-      */
+  --red_2: firebrick; /* 火砖红：frequent/freqtag-bg/popexa-bg/exas li-NO/colloc-NO/.w .opp .wfwd/opp及框/
+    colloexa-be      */
   --red_3: Salmon; /* 三文鱼色：div-bd/at-link-bd */
   --red_4: HotPink; /* 艳粉色： geo/sensenum */
   --red_5: IndianRed; /* 印度红： etymsense下的说明/relatedwd */
@@ -73,7 +73,7 @@ LongmanDictionaryOfContemporaryEnglish ( 6th, 52749hwd, EnEn and EnCh ) - optimi
   --yellow_5: lightyellow; /* 浅黄色： */
   --yellow_6: lightgoldenrodyellow; /* 浅金黄色：.sense ~ .tail */
 
-  --orange_1: orange; /* 橙色： */
+  --orange_1: orange; /* 橙色：propformprep-be/ */
   --orange_2: coral; /* 珊瑚色： */
   --orange_3: Tomato; /* 番茄色： */
   --orange_4: Chocolate; /* 巧克力色：pluralform/动词变化/superl */
@@ -101,15 +101,16 @@ LongmanDictionaryOfContemporaryEnglish ( 6th, 52749hwd, EnEn and EnCh ) - optimi
   --purple_5: slateblue; /* 石板蓝：popup-button-fg+bd/ */
   --purple_6: rebeccapurple; /* 暗紫罗兰色：popthes-bg/exp-fg/colloboxheading/phrasetext */
   --purple_7: purple; /* 紫色：registerlab */
-  --purple_3: blueviolet; /* 紫罗兰色：amevarpron/ */
+  --purple_3: blueviolet; /* 紫罗兰色：amevarpron/grambox/ */
 }
 
 /* 0全局.2统一注释掉 ：
     -1. L6中全文未找到标签的原版css有点的样式，
     span.keycollo{font-weight:bold;color:blue}
     .chwd .hw{color:white}
-    .collocate.inline
+    .collocate.inline .collocations .colloc .collocations .section
     .verbtable td.col0
+
 
 
     -2. L6原版css的样式影响到手机或实际使用的
@@ -188,7 +189,7 @@ span + span {
   margin-left: 2px; /* 左侧外边距，2像素 */
 }
 
-/* 0全局.3全文样式.4共性标签.1直接装饰.1neutral - 表示中性的标签，abenl新增 */
+/* 0全局.3全文样式.4共性标签.1直接装饰.1neutral.0 - 表示中性的标签，abenl新增 */
 .neutral {
   font-style: italic; /* 字体样式，斜体 */
   font-weight: normal; /* 字体粗细，正常 */
@@ -196,9 +197,17 @@ span + span {
   margin: 0 1px; /* 外边距，2值写法：上下0px、右左1px */
   font-size: 70%;
 }
+/* 0全局.3全文样式.4共性标签.1直接装饰.1neutral.1 - 冒号标签，abenl新增 */
+.sense > .neutral,
+.runon > .neutral {
+  font-weight: bold;
+  font-style: normal;
+  color: black;
+}
 
-/* 0全局.3全文样式.4共性标签.1直接装饰.2defbold - 同义词释义里的引用本身单词 */
-.defbold {
+/* 0全局.3全文样式.4共性标签.1直接装饰.2defbold/expr - 同义词/对比词，释义里的引用本身单词 */
+.defbold,
+.expr {
   font-weight: bold;
 }
 
@@ -245,6 +254,11 @@ span + span {
   font-size: 70%; /* 字体大小，较小 */
   font-style: italic; /* 字体样式，斜体 */
   color: forestgreen; /* 文字颜色，绿色 */
+}
+
+/* 0全局.3全文样式.4共性标签.1直接装饰.6last - 模块的最后，abenl全部添加border之后，这个没什么用 */
+.last {
+  border: inherit;
 }
 
 /* 0全局.3全文样式.4共性标签.2模块.1variant - 变体词形的模块，原来无，abenl新增 */
@@ -300,7 +314,8 @@ div > .variant {
   font-weight: normal; /* 字体粗细，正常 */
   font-size: 70%; /* 字体大小，较小 */
 }
-.thespropform ~ .neutral {
+.thespropform ~ .neutral,
+.thespropform > .neutral {
   display: none; /* 显示方式，隐藏（不渲染元素） */
 }
 .thespropform ~ .example,
@@ -318,10 +333,16 @@ div > .variant {
 }
 
 /* 0全局.3全文样式.4共性标签.2模块.3example - 例句模块 */
-.example {
+.example,
+ul.exas li {
   display: block;
   font-style: italic; /* 字体样式，斜体 */
   color: RoyalBlue; /* 文字颜色，皇家蓝色 */
+  text-indent: 1em;
+  margin: 2px 0;
+}
+.example > .neutral {
+  display: none;
 }
 
 /* 0全局.3全文样式.4共性标签.2模块.3tail - 尾部的span模块，
@@ -329,6 +350,62 @@ div > .variant {
 .tail {
   padding: 0;
   margin-left: 0px;
+}
+
+/* 0全局.4计数器.1重置 abenl增加，计数器统一名称为NO_counter，初始值0 */
+/* 0全局.4计数器.1重置.1一级*/
+.at-link > .entry {
+  counter-reset: NO_counter1;
+}
+/* 0全局.4计数器.1重置.2二三级-Examples/Phrases 因为某些地方一二三级比较乱，所以有点复杂 */
+.entry .section,
+.grambox {
+  counter-reset: NO_counter2 NO_counter3;
+}
+/* 0全局.4计数器.1重置.3四级-例句-Examples/Thesaurus/Collocations/Phrases(同ul.exas）/sense/gramboxs*/
+ul.exas,
+.exponent,
+.collocate,
+.sense,
+.expl {
+  counter-reset: NO_counter4;
+}
+/* 0全局.4计数器.2显示设置.1一级 - 二标题 */
+.secheading::before,
+.colloc::before,
+.phrasetext:before {
+  font-weight: normal;
+  counter-increment: NO_counter1; /* 计数器自增，每次+1 */
+  content: counter(NO_counter1, decimal-leading-zero) ""; /* 伪元素内容，计数器值（补零十进制）*/
+  color: red; /* 文字颜色，紫色 */
+  margin-right: 5px; /* 右侧外边距，5像素 */
+}
+/* 0全局.4计数器.2显示设置.2二级 - Thesaurus */
+.exp::before {
+  /*二级-Thesaurus*/
+  font-weight: normal;
+  counter-increment: NO_counter2; /* 计数器自增，每次+1 */
+  content: counter(NO_counter2, decimal-leading-zero) ""; /* 伪元素内容，计数器值（补零十进制）*/
+  color: MediumBlue; /* 文字颜色，紫色 */
+  margin-right: 5px; /* 右侧外边距，5像素 */
+}
+/* 0全局.4计数器.2显示设置.3三级 - collocate */
+.section .colloc::before {
+  font-weight: normal;
+  counter-increment: NO_counter3; /* 计数器自增，每次+1 */
+  content: counter(NO_counter3, decimal-leading-zero) ""; /* 伪元素内容，计数器值（补零十进制）*/
+  color: purple; /* 文字颜色，紫色 */
+  margin-right: 5px; /* 右侧外边距，5像素 */
+}
+/* 0全局.4计数器.2显示设置.4四级 - 例句 */
+ul.exas li::before,
+.example::before {
+  font-weight: normal;
+  counter-increment: NO_counter4; /* 计数器自增，每次+1 */
+  content: "e.g." counter(NO_counter4, decimal-leading-zero); /* 伪元素内容，计数器值（补零十进制）*/
+  color: IndianRed; /* 文字颜色，紫色 */
+  margin-right: 2px; /* 右侧外边距，5像素 */
+  font-size: 70%;
 }
 
 /* 0全局.4元素简介
@@ -686,9 +763,7 @@ div > .entry {
   display: flex;
   flex-wrap: wrap; /* 空间不足自动换行，多行展示 */
   gap: 2px; /* 按钮横向、纵向统一间距，替代按钮margin-right */
-  counter-reset: phrvenNO; /* 保留计数器 */
   margin: 4px 2px; /* 外边距，4值写法：上0px、右0px、下0px、左2px */
-  line-height: 1.2; /* 行高，字体大小的120% */
 }
 
 /*   …….2第三行buttons.0常规样式.1popup-button - 点击按钮
@@ -719,7 +794,7 @@ div > .entry {
 
 /*   …….2第三行buttons.0常规样式.2at-link - 隐藏的div模块，通过js脚本的showAtLink(this)打开 */
 div.at-link {
-  display: none; /* 显示方式，隐藏（不渲染元素） */
+  /* display: none; 显示方式，隐藏（不渲染元素） */
   border: 1px solid Salmon; /* 边框，0像素宽度、实线、浅灰色标准关键字，替代#e4e4e4 */
   border-radius: 9px; /* 边框圆角，9像素 */
   margin: 3px 0px 3px 0px; /* 外边距，4值写法：上3px、右0px、下3px、左0px */
@@ -734,12 +809,8 @@ div.at-link {
   情况1（如square）：其中第一个下面有tail入口，后面的无入口，所以计算器只能依托entry
   情况2（如ability）：如指定有colloboxheading，则下面有独立section入口。
   由于：一个标签下，只能出现一次counter-reset，否则出错，可以多个标签，
-  所以：统一在entry重置计数器collNO，旧abenl的CSS有以下（应对其他L6有bug的版本）：
+  所以：统一在entry重置计数器NO_counter，旧abenl的CSS有以下（应对其他L6有bug的版本）：
   .popheader.popcollo ~ .tail,.popheader.popcollo ~ .entry,.popheader.popcollo ~ .section,.collobox > .section  */
-.at-link > .entry,
-.collobox > .section {
-  counter-reset: collNO phrNO; /* 重置计数器*/
-}
 
 /*   …….2第三行buttons.0常规样式.2at-link.1entry.1popheader - 默认一级标题 */
 .popheader {
@@ -765,8 +836,8 @@ div.at-link {
   border-radius: 2px; /* 边框圆角，2像素 */
   font-size: 70%; /* 字体大小，更小（相对父元素） */
 }
-/*   …….2第三行buttons.0常规样式.2at-link.1entry.2expandable.2隐藏箭头2 - span无标签的，存在于Phrases功能*/
-.phrase > span:not([class]):has(+ .phrasetext) {
+/*   …….2第三行buttons.0常规样式.2at-link.1entry.2expandable.2隐藏箭头2 - span无标签的，存在于Phrases功能 */
+.phrase > span:not([class]) {
   display: none;
 }
 /*   …….2第三行buttons.0常规样式.2at-link.1entry.3content - 具体内容入口
@@ -791,36 +862,56 @@ div.at-link {
 }
 
 /* 2div.3entry.1entryhead.2第三行buttons.功能1Entry menu - 释义清单 */
-/*   ——1：标题-pope_menu，与按钮内容重叠，abenl觉得没有必要，隐藏了*/
+/*      ……功能1Entry menu.1pope_menu -标题，与按钮内容重叠，abenl觉得没有必要，隐藏了*/
 .popheader.pope_menu {
   display: none; /* 显示方式，隐藏（不渲染元素） */
   background-color: steelblue; /* 背景色，浅蓝色（十六进制色值） */
 }
-/*   ——2：正式内容入口-entrymenu 原来无*/
+/*      ……功能1Entry menu.2entrymenu - 正式内容入口，原来无 */
 .entrymenu {
   line-height: 1.4;
 }
-/*   ——2.1：正式内容入口下第一个元素是 hwd 标签，同2.3.1.1.1*/
-/*.hwd {}原来无*/
-/*   ——2.2：正式内容入口下第二个元素开始都是 menuitem 标签*/
+.entrymenu::before,
+.phrvbs > .heading {
+  display: block;
+  content: "Senses";
+  font-weight: bold;
+  color: mediumblue;
+  background-color: lightblue;
+  border-radius: 10px;
+  text-align: center;
+  margin: 2px;
+}
+/*      ……功能1Entry menu.2entrymenu.1hwd - 单词本身，隐藏，同2.3.1.1.1 */
+/*      ……功能1Entry menu.2entrymenu.2menuitem - 各释义标签入口 */
 .menuitem {
   display: block; /* 显示方式，块级（独占一行） */
 }
-/*   ——2.2.1：正式内容入口下第二个元素开始都是 menuitem 标签下内容之1 */
-.menuitem .sensenum {
+/*      ……功能1Entry menu.2entrymenu.2menuitem.1sensenum - 序号 */
+.menuitem .sensenum,
+.phrvbs .menuitem:before {
   display: inline-block; /* 关键：行内块，支持宽高，同时不和同行文字断行 */
   font-weight: bold; /* 字体样式，粗体 */
   color: HotPink; /* 文字颜色，三文鱼色 */
-  width: 2ch; /* ch单位：1ch = 半角0的宽度，2ch固定占2个半角字符位置 */
-  text-align: right; /* 数字靠右，空位在左侧，视觉对齐整齐 */
+  text-indent: 1em;
+  margin-right: 2px;
 }
-
-/*   ——2.2.2：正式内容入口下第二个元素开始都是 menuitem 标签下内容之2：
-    单词释义的指引概况，该标签signpost与释义里一样，采用相同css
-.menuitem .signpost {}*/
-/*   ——2.2.3：正式内容入口下第二个元素开始都是 menuitem 标签下内容之3：
-    lexunit短句，该标签lexunit与释义里一样，采用相同css
-.menuitem .lexunit {}*/
+/*      ……功能1Entry menu.2entrymenu.2menuitem.2各种释义模板，包括：signpost/lexunit等，与释义里一样，
+采用相同css，见2div.3entry.2sense.2注释导语 */
+/*      ……功能1Entry menu.2entrymenu.3phrvbs - 动词短语入口 */
+.phrvbs {
+  display: block; /* 显示方式，块级（独占一行） */
+  counter-reset: phrvNO; /* 重置计数器，计数器名称为phrvNO，初始值0 */
+}
+/*entry下的子板块，新增计数器*/
+.phrvbs .menuitem:before {
+  counter-increment: phrvNO; /* 计数器自增，每次+1 */
+  content: counter(phrvNO);
+}
+.phrv {
+  font-weight: bold; /* 字体粗细，粗体（700） */
+}
+/*动词词组的单词*/
 
 /* 2div.3entry.1entryhead.2第三行buttons.功能2Word Origin - 词源 ，本模块css大部分由abenl新增*/
 /*  ——1：标题-popetym，与按钮内容重叠，abenl觉得没有必要，隐藏了
@@ -960,28 +1051,12 @@ tr {
 ul.exas {
   margin: 0px;
   padding: 2px;
-  counter-reset: exNum; /* 初始化计数器 */
   border: 1px solid Gray;
   border-radius: 5px;
   background-color: #c6edcc;
 }
-/*   ——2.1：分类的例句板块下每个例句 */
-ul.exas li {
-  font-style: italic;
-  color: RoyalBlue; /* 例句文字蓝色 */
-  list-style: none; /* 关闭原生序号，用伪元素自定义 */
-  position: relative; /* 伪元素定位相对父元素 */
-  padding-left: 24px; /* 给红色序号预留空间，数值微调控制缩进大小 */
-}
-ul.exas li::before {
-  /* 左侧红色补零序号 01、02... */
-  content: counter(exNum, decimal-leading-zero);
-  counter-increment: exNum;
-  position: absolute;
-  left: 0; /* 伪元素左侧对齐父元素 */
-  color: firebrick; /* 文字颜色，火砖色 */
-  font-style: normal; /* 数字不斜体，区分例句 */
-}
+/*   ——2.1：分类的例句板块下每个例句 ul.exas li 同：0全局.3全文样式.4共性标签.2模块.3example*/
+
 /*   ——2.1.1：分类的例句板块下每个例句中的本单词，类似 colloinexa */
 .nodeword {
   color: black; /* 文字颜色，黑色 */
@@ -989,17 +1064,12 @@ ul.exas li::before {
 }
 
 /* 2div.3entry.1entryhead.2第三行buttons.功能5Thesaurus - 同义词词典 */
-/*   ——1：标题-popthes （存在多个entry，标题不一样）*/
+/*   ——1标题-popthes （存在多个entry，标题不一样）*/
 .popheader.popthes {
   background-color: mediumpurple;
 }
 
 /*   ——2.0：不同Thesaurus的入口section */
-.popheader.popthes ~ .section,
-.thesbox .section {
-  counter-reset: thesNO; /* abenl增加，计数器名称为thesNO，初始值0 */
-  margin: 0;
-}
 
 /*   ——2.2：不同Thesaurus的入口section下之2 exponent，各同义词入口 */
 .exponent {
@@ -1018,21 +1088,16 @@ ul.exas li::before {
 /*   ——2.2.1：不同Thesaurus的入口section下之2，各同义词入口下之1-exp，同义词名称
   该样式标签还附加一个display标签，但原版无样式属性，不知道作用是什么，待查？ */
 .exp {
+  display: block;
   font-weight: bold; /* 字体粗细，粗体（700） */
   color: rebeccapurple; /* 文字颜色，紫色 */
   background-color: thistle; /* 背景色，蓟色 */
-  padding: 1px; /* 内边距，各1px */
-  border-radius: 4px; /* 边框圆角，各4px */
+  border-radius: 10px; /* 边框圆角，各4px */
+  margin: 2px;
+  padding: 2px 5px; /* 内边距，各1px */
 }
 /* .display {} 原版无样式属性 */
 /*   ——2.1：不同Thesaurus的入口section下之1 exponent，前面增加序号 */
-.exp::before {
-  font-weight: normal;
-  counter-increment: thesNO; /* 计数器自增，每次+1 */
-  content: counter(thesNO, decimal-leading-zero) ""; /* 伪元素内容，计数器值（补零十进制）*/
-  color: MediumBlue; /* 文字颜色，紫色 */
-  margin-right: 5px; /* 右侧外边距，5像素 */
-}
 
 /*   ——2.2.2.1：不同Thesaurus的入口section下之2，各同义词入口下之2，主内容之1，定义，.def {} 使用2div.3entry.2sense.3def */
 
@@ -1098,23 +1163,25 @@ ul.exas li::before {
   padding: 2px;
   background-color: #c6edcc;
 }
-.colloc:before {
-  font-weight: normal;
-  counter-increment: collNO; /* 计数器自增，每次+1 */
-  content: counter(collNO, decimal-leading-zero) ""; /* 伪元素内容，计数器值（补零十进制）*/
-  color: firebrick; /* 文字颜色，紫色 */
-  margin-right: 5px; /* 右侧外边距，5像素 */
-}
 
 /*   ——3.1：同Collocations下各条目的入口collocate下之1- colloc 和 collo ，同义词名称
   1在Collocations按钮里多一个colloc，其他地方只有collo */
-.colloc,
 .collo {
   font-weight: bold;
   color: MediumBlue;
   background-color: LightBlue;
-  padding: 2px;
-  border-radius: 5px;
+  padding: 2px 5px;
+  border-radius: 10px;
+}
+
+/*   ——3.1.1：同Collocations下各条目的入口collocate下之2，修正&nbsp;空一行的问题！ */
+.collocate .expandable {
+  line-height: 0; /*先设行高0*/
+}
+.colloc {
+  display: block;
+  line-height: 1.2; /*再设行高*/
+  margin-top: 2px;
 }
 
 /*   ——3.2.1：例句。注意：样式标签同释义里的 */
@@ -1155,22 +1222,12 @@ ul.exas li::before {
   font-weight: bold; /* 字体粗细，粗体（700） */
   color: rebeccapurple; /* 文字颜色，紫色 */
   background-color: thistle; /* 背景色，蓟色 */
-  margin: 5px 40px;
+  margin: 5px 20px;
   border-radius: 4px;
   padding: 2px;
-  text-align: center;
 }
-.phrasetext:before {
-  font-weight: normal;
-  counter-increment: collNO; /* 计数器自增，每次+1 */
-  content: counter(collNO, decimal-leading-zero) ""; /* 伪元素内容，计数器值（补零十进制）*/
-  color: mediumblue; /* 文字颜色，紫色 */
-  margin-right: 5px; /* 右侧外边距，5像素 */
-}
-/*   ——3.1.1：同 Phrases 下各条目的入口 phrase 下之:短语名称，没有更多展开内容的短语，原来无*/
-.text {
-  font-weight: normal;
-}
+
+/*   ——3.1.1：同 Phrases 下各条目的入口 phrase 下之:短语名称，没有更多展开内容的短语，原来无.text {} */
 
 /*   ——4：同 Phrases 下各条目的入口 phrase 下之content下，元素 ul 样式同 Examples 上见2.3.1.2.4 */
 
@@ -1292,6 +1349,18 @@ ul.exas li::before {
 }
 
 /* 2div.3entry.2sense.2注释导语.1signpost - 单词释义前置的类别说明（种类）简要指引释义 */
+.signpost,
+.lexunit,
+.phrv {
+  font-weight: bold;
+  color: white;
+  background-color: DodgerBlue;
+  font-variant: small-caps;
+  text-transform: uppercase;
+  font-size: 80%;
+  padding: 1px 3px;
+  border-radius: 4px;
+}
 .signpost {
   font-weight: bold;
   color: white;
@@ -1321,23 +1390,30 @@ ul.exas li::before {
   content: " ";
 }
 
-/* 2div.3entry.2sense.3释义.1def - 单词的英文释义 */
-.def {
+/* 2div.3entry.2sense.3释义.1def - 单词的英文释义 / grambox里的释义 */
+.def,
+explen {
   border-bottom: 1px dashed gray; /* 下边框，1像素宽度、实线、浅灰色（十六进制色值） */
 }
 
 /* 2div.3entry.2sense.3释义.2defcn - 单词的中文释义 */
-.defcn {
+.defcn,
+explcn {
   color: DarkGreen;
   border-bottom: 1px dotted ForestGreen;
   font-size: 70%;
 }
-/* 2div.3entry.2sense.3释义.3neutral - 冒号*/
-.sense > .neutral {
-  font-weight: bold;
-  font-style: normal;
-  color: black;
+.defcn::before,
+explcn::before {
+  content: " (";
+  border-width: 0;
 }
+.defcn::after,
+explcn::after {
+  content: ") ";
+  border-width: 0;
+}
+/* 2div.3entry.2sense.3释义.3neutral - 冒号（见上） */
 
 /* 2div.3entry.2sense.4释义后模板1 - (同义词、反义词)、相关词 */
 .syn,
@@ -1398,7 +1474,9 @@ ul.exas li::before {
 
 /* 2div.3entry.2sense.5example.1expen - 英文例句入口，abenl新增 */
 expen {
-  color: MediumBlue;
+}
+expen > .neutral {
+  display: none;
 }
 /* 2div.3entry.2sense.5example.1expen.1gloss - 英文例句中单词的等同意思，出现“(= ...)” */
 .gloss {
@@ -1412,7 +1490,7 @@ expcn {
   color: gray;
 }
 
-/* 2div.3entry.2sense.6特殊二级模块 - 包括：子释义、常用词组搭配、语法标准搭配
+/* 2div.3entry.2sense.6特殊二级模块 - 包括：子释义、常用词组搭配、标准语法搭配、grambox下的compareword
   区别：常用词组搭配Collocation vs 语法标准搭配ProperForm */
 .subsense {
   display: block;
@@ -1420,10 +1498,11 @@ expcn {
 }
 .colloexa,
 .gramexa,
-.subsense {
+.subsense,
+.compareword {
   display: block;
   background-color: Beige;
-  border: 1px solid gray;
+  border: 1px solid black;
   border-radius: 5px;
   padding: 2px 2px;
   margin: 2px 0;
@@ -1452,22 +1531,7 @@ expcn {
   font-size: 70%;
 }
 
-/*      ……6特殊二级模块.3gramexa - Gramer Example，语法搭配的标签 */
-/* 内部存在 span.a → 前缀 ProperForm: */
-.gramexa:has(> span.propform)::before {
-  content: "ProperForm: ";
-  font-style: italic;
-  color: IndianRed;
-  font-size: 70%;
-}
-/* 内部存在 span.b → 前缀 GramExa: */
-.gramexa:has(> span.propformprep)::before {
-  content: "ProperForm_Prep: ";
-  font-style: italic;
-  color: IndianRed;
-  font-size: 70%;
-}
-/*      ……6特殊二级模块.3gramexa.1propform - 语法搭配词组 */
+/*      ……6特殊二级模块.3gramexa - Gramer Example，标准语法搭配的标签，包括2种 */
 .propform,
 .propformprep {
   /*释义里的语法（接介词），原来无，增加语法前置说明*/
@@ -1478,8 +1542,22 @@ expcn {
   border-radius: 5px;
   padding: 2px;
 }
-
-/*      ……6特殊二级模块.3gramexa.1propform - 语法搭配的翻译
+/*      ……6特殊二级模块.3gramexa.1propform - 语法标注搭配 */
+.gramexa::before {
+  content: "ProperForm: ";
+  font-style: italic;
+  color: IndianRed;
+  font-size: 70%;
+}
+/*      ……6特殊二级模块.3gramexa.2propformprep - preposition 语法介词搭配；欧陆不支持css的has的「父选择器」 */
+.propformprep::before {
+  content: "(Prep) ";
+  font-style: italic;
+  color: orange;
+  font-size: 70%;
+  font-weight: normal;
+}
+/*      ……6特殊二级模块.3gramexa.3gramcn- 语法搭配的翻译
   L6EC4.0的HTML里gramexa下必有<span class="gramcn"></span>，但全文只有11处（如above有一个），浪费字节，原作者偷懒！！！ */
 .gramcn {
   margin-left: 5px;
@@ -1491,8 +1569,8 @@ expcn {
 /*  2div.3entry.3tail - 一个POS模块的尾部，都是额外补充的单词信息，abenl起了各模块名：Supplementary Information  */
 .sense ~ .tail {
   display: block;
-  margin: 5px 1px;
-  padding: 5px;
+  margin: 20px 1px 1px 1px;
+  padding: 5px 1px;
   border-radius: 10px;
   border: 1px solid Gray; /*新增一个灰色框*/
   line-height: 1.4; /* 增大行高，换行后更清晰 */
@@ -1529,7 +1607,7 @@ expcn {
 .collobox,
 .thesbox,
 .usagebox,
-.grambox,
+.grambox, /* 语法模块，内容类似thesaurus */
 .f2nbox {
   display: block;
   background-color: #c6edcc;
@@ -1555,11 +1633,6 @@ expcn {
   display: none;
 }
 /*        ……1runon.2派生词后的冒号，同释义里的 */
-.runon > .neutral {
-  font-weight: bold;
-  font-style: normal;
-  color: black;
-}
 
 /*  2div.3entry.3tail.2crossref - 交叉参见模块，原来无 */
 .crossref > .neutral {
@@ -1595,6 +1668,58 @@ expcn {
 .thesbox .heading {
   background-color: mediumpurple;
 }
+/*  2div.3entry.3tail.4grambox - 语法模块，内容类似thesaurus */
+/*        ……4grambox.1heading - 标题 */
+.grambox .heading {
+  background-color: blueviolet;
+}
+/*        ……4grambox.2compareword - 对比词入口（类似同义词thesaurus），如果grambox是GRAMMAR: Comparison才有的，
+  CSS同2div.3entry.2sense.6特殊二级模块 */
+/*        ……4grambox.2compareword.1exp - 对比词，同：Thesaurus */
+/*        ……4grambox.2compareword.2expl - 各释义子项入口 同 2div.3entry.2sense.3释义.1def - 单词的英文释义 */
+.expl {
+  display: block;
+  margin: 2px 2px;
+  border: 1px solid gray;
+  border-radius: 5px;
+  padding: 0 3px;
+  background-color: #c6edcc;
+  text-indent: 1em;
+}
+/*        ……4grambox.2compareword.2expl.1explen */
+/*        ……4grambox.2compareword.2expl.1explen.1释义前的点号 */
+explen > .neutral {
+  display: none;
+}
+/*        ……4grambox.2compareword.2expl.2explcn，同：2div.3entry.2sense.3释义.2defcn */
+/*        ……4grambox.2compareword.2expl.3example，同：0全局.3全文样式.4共性标签.2模块.3example */
+/*        ……4grambox.2compareword.3expr 本身单词，同：0全局.3全文样式.4共性标签.1直接装饰 */
+/*        ……4grambox.2compareword.3错误.1cross 错误模块（这里原L6EE的代码的span层级有点问题），有符号“✗” */
+.cross {
+  color: red;
+  font-weight: bold;
+  margin-left: 1em;
+}
+/*        ……4grambox.2compareword.3错误.2badexa 错误语句，删除线 */
+.badexa {
+  text-decoration: line-through;
+  font-style: italic;
+}
+/*        ……4grambox.2compareword.4gramrefcont Grammar Reference Content 语法参考内容 */
+.gramrefcont {
+  display: block;
+  color: purple;
+}
+.gramrefcont:before {
+  content: "GramRefCont: ";
+  font-style: italic;
+  color: IndianRed;
+  font-size: 70%;
+}
+.gramrefcont > span {
+  color: forestgreen;
+  font-size: 70%;
+}
 
 .wordset-unit {
   display: block; /* 显示方式，块级（独占一行） */
@@ -1617,39 +1742,6 @@ expcn {
   margin-right: 5px; /* 右侧外边距，5像素 */
 }
 /*释义中的单词的衍生词，原来无，增加前置说明"Derivative: "*/
-
-.phrvbs {
-  display: block; /* 显示方式，块级（独占一行） */
-  margin-top: 9px; /* 顶部外边距，9像素 */
-  margin-left: 5px; /* 左侧外边距，5像素 */
-}
-/*动词词组的模块*/
-.phrvbs .heading {
-  display: block; /* 显示方式，块级（独占一行） */
-  color: blue; /* 文字颜色，蓝色 */
-  font-weight: bold; /* 字体粗细，粗体（700） */
-}
-/*动词词组的说明*/
-.phrvbs {
-  counter-reset: phrvNO; /* 重置计数器，计数器名称为phrvNO，初始值0 */
-}
-/*entry下的子板块，新增计数器*/
-.phrvbs .menuitem:before {
-  font-weight: normal; /* 字体粗细，正常 */
-  counter-increment: phrvNO; /* 计数器自增，每次+1 */
-  content: counter(phrvNO, decimal-leading-zero) " : "; /* 伪元素内容，计数器值（补零十进制）+“ : ” */
-  color: blue; /* 文字颜色，蓝色 */
-}
-.phrv {
-  font-weight: bold; /* 字体粗细，粗体（700） */
-}
-/*动词词组的单词*/
-
-.last {
-  border-bottom-left-radius: 8px; /* 左下角边框圆角，8像素 */
-  border-bottom-right-radius: 9px; /* 右下角边框圆角，9像素 */
-}
-/*在section的最后有这个健*/
 
 /*，原来无*/
 .cnt {
@@ -1681,9 +1773,6 @@ COLLOT {
 /*搭配的翻译，原来无*/
 
 /*英文例句，增加每个例句左边缩进，同上*/
-/*.collocations .colloc{display:inline-block;font-weight:bold;margin-left:-3px}
-.collocations .last{margin-bottom:19px}
-.collocations .section{margin-bottom:9px}无此class*/
 /*单词第三行,单词顶部功能按钮,5-Collocations-2，搭配-常见错误*/
 .errorbox {
   display: block; /* 显示方式，块级（独占一行） */
@@ -1752,41 +1841,6 @@ Error {
 }
 /*20230907新增，由于将词典的所有wordset抽出成独立单词显示，所以调整display；另外，新增序号,在js文件中通过分析不同的终端选择分多列显示，具体见js文件*/
 
-/*单词第三行,单词顶部功能按钮,0-Entry menu，释义清单*/
-
-.phrvbs {
-  display: block;
-  margin-top: 9px;
-  margin-left: 5px;
-}
-/*动词词组的模块*/
-.phrvbs .heading {
-  display: block;
-  color: blue;
-  font-weight: bold;
-}
-/*动词词组的说明*/
-.phrvbs {
-  counter-reset: phrvNO;
-}
-/*entry下的子板块，新增计数器*/
-.phrvbs .menuitem:before {
-  font-weight: normal;
-  counter-increment: phrvNO;
-  content: counter(phrvNO, decimal-leading-zero) " : ";
-  color: blue;
-}
-.phrv {
-  font-weight: bold;
-}
-/*动词词组的单词*/
-
-.last {
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 9px;
-}
-/*在section的最后有这个健*/
-
 .deft {
 }
 /*中文释义（定义），原来无*/
@@ -1808,9 +1862,6 @@ COLLOT {
 /*搭配的翻译，原来无*/
 
 /*英文例句，增加每个例句左边缩进，同上*/
-/*.collocations .colloc{display:inline-block;font-weight:bold;margin-left:-3px}
-.collocations .last{margin-bottom:19px}
-.collocations .section{margin-bottom:9px}无此class*/
 
 /*单词第三行,单词顶部功能按钮,5-Collocations-2，搭配-常见错误*/
 .errorbox {
@@ -1910,39 +1961,6 @@ body{background:#c6edcc}（lm6中写为background: bg_green; 语法错误）
   cursor: pointer;
 }
 
-.phrvbs {
-  display: block;
-  margin-top: 9px;
-  margin-left: 5px;
-}
-/*动词词组的模块*/
-.phrvbs .heading {
-  display: block;
-  color: blue;
-  font-weight: bold;
-}
-/*动词词组的说明*/
-.phrvbs {
-  counter-reset: phrvNO;
-}
-/*entry下的子板块，新增计数器*/
-.phrvbs .menuitem:before {
-  font-weight: normal;
-  counter-increment: phrvNO;
-  content: counter(phrvNO, decimal-leading-zero) " : ";
-  color: blue;
-}
-.phrv {
-  font-weight: bold;
-}
-/*动词词组的单词*/
-
-.last {
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 9px;
-}
-/*在section的最后有这个健*/
-
 .deft {
 }
 /*中文释义（定义），原来无*/
@@ -1962,9 +1980,7 @@ COLLOT {
 /*搭配的翻译，原来无*/
 
 /*英文例句，增加每个例句左边缩进，同上*/
-/*.collocations .colloc{display:inline-block;font-weight:bold;margin-left:-3px}
-.collocations .last{margin-bottom:19px}
-.collocations .section{margin-bottom:9px}无此class*/
+
 /*单词第三行,单词顶部功能按钮,5-Collocations-2，搭配-常见错误*/
 .errorbox {
   display: block;
@@ -2142,11 +2158,6 @@ tj:after {
   content: ")";
 }
 /**/
-.badexa {
-  text-decoration: line-through;
-  font-style: italic;
-}
-/*错误语句，删除线*/
 
 /*单词释义行4,see thesaurus at，参见同义词词典*/
 .thesref {
@@ -2340,15 +2351,7 @@ tj:after {
 UsageEN {
 }
 /*单词使用说明的英文内容的模块，配合下面增加display:block;*/
-.expl {
-  padding: -1px 3px;
-  background-color: #e2f4fd;
-}
-/*单词使用说明的子项，由于原文件代码问题，统一所有背景颜色*/
-.expr {
-  font-weight: bold;
-}
-/*单词使用说明的子项的本单词*/
+
 Usage {
   margin: -1px 3px 0px 3px;
   color: DimGray;
@@ -2377,36 +2380,9 @@ Usage:after {
 /*.section .collocate{display:inline;margin-top:4px}一个搭配的板块，abenl新增，删除原本多余的display:block;*/
 /*单词最后行,特殊释义的4种内容之3：语法*/
 
-.grambox {
-  display: block;
-  border-radius: 8px 9px 9px 9px;
-  border-style: solid;
-  border-width: 2px;
-  margin-bottom: 1ex;
-  margin-top: 1ex;
-}
-/*特殊释义的5种内容，删除clear:both;*/
-.grambox {
-  background-color: #01adee;
-  border-color: #00adee;
-}
-.grambox .heading.newline {
-  background-color: #5cd0f6;
-}
-.grambox .expl,
-.grambox .compareword {
-  background-color: #e1f4fd;
-  display: block;
-  padding-left: 3px;
-}
 GramEN {
 }
-.expl {
-}
-/*同上*/
-.expr {
-}
-/*同上*/
+
 Gram {
   margin: -1px 3px 0px 3px;
   color: DimGray;
@@ -2420,43 +2396,7 @@ Gram:after {
   content: ")";
 }
 /*新增*/
-.cross {
-  color: red;
-  font-weight: bold;
-}
-/*错误的符号“✗”*/
-.badexa {
-}
-/*错误语句，同上，删除线*/
-.gramrefcont {
-  display: block;
-  text-transform: lowercase;
-  font-variant: small-caps;
-  padding-left: 2px;
-  padding-bottom: 1px;
-  color: purple;
-}
-/*语法的分类指引，增加紫色*/
-.gramrefcont:before {
-  content: "GramRefCont: ";
-  font-style: italic;
-  color: IndianRed;
-  text-transform: none;
-  font-variant: none;
-}
-/*新增前置说明"GramRefCont: "*/
-.compareword {
-  padding-top: 4px;
-  padding-bottom: 5px;
-}
-/*语法的对比词模块*/
 
-.expl {
-}
-/*单词使用说明的子项，同上*/
-.expr {
-}
-/*单词使用说明的子项的本单词，同上*/
 tj {
 }
 /*同上，释义后的语法的说明的翻译，原来无，改为灰色，增加左右边距*/
@@ -2566,15 +2506,6 @@ object {
   font-style: italic;
 }
 
-.cross {
-  color: red;
-  font-weight: bold;
-}
-
-.badexa {
-  text-decoration: line-through;
-  font-style: italic;
-}
 .hint .expl {
   display: inline;
 }
@@ -2585,14 +2516,6 @@ span.warning {
   color: red;
 }
 
-.expl {
-  display: block;
-  padding: 0 3px;
-}
-
-.expr {
-  font-weight: bold;
-}
 .colloc.key {
   color: blue;
 }
@@ -2642,25 +2565,11 @@ span.keycollo {
   cursor: pointer;
 }
 
-.collocations .last {
-  margin-bottom: 20px;
-}
-.collocations .colloc {
-  display: inline-block;
-  font-weight: bold;
-  margin-left: -2px;
-}
-
 .f2nbox {
   border-color: #00a2e8;
 }
 .f2nbox .heading {
   color: #00a2e8;
-}
-
-.last {
-  border-bottom-left-radius: 9px;
-  border-bottom-right-radius: 9px;
 }
 
 .usagebox {
@@ -2670,34 +2579,13 @@ span.keycollo {
 .usagebox .expl {
   background-color: #e2f4fd;
 }
-.grambox {
-  background-color: #00adee;
-  border-color: #00adee;
-}
-.grambox .expl,
-.grambox .compareword {
-  background-color: #e2f4fd;
-  display: block;
-  padding-left: 3px;
-}
-.compareword {
-  padding-top: 5px;
-  padding-bottom: 5px;
-}
-.gramrefcont {
-  display: block;
-  text-transform: lowercase;
-  font-variant: small-caps;
-  padding-left: 3px;
-  padding-bottom: 1px;
-}
+
 .thesaurus .sense {
   padding-left: 3px;
   padding-right: 3px;
   margin-top: 0;
 }
-.thesaurus .section,
-.collocations .section {
+.thesaurus .section {
   margin-bottom: 10px;
 }
 
@@ -2727,24 +2615,6 @@ span.keycollo {
   font-weight: bold;
 }
 
-.phrvbs {
-  display: block;
-  margin-top: 10px;
-  margin-left: 5px;
-}
-.phrvbs .heading {
-  display: block;
-  color: blue;
-  font-weight: bold;
-}
-.phrv {
-  font-weight: bold;
-}
-
-.grambox .heading.newline {
-  background-color: #6cd0f6;
-}
-
 .chwd .hw {
   color: white;
 }
@@ -2768,9 +2638,4 @@ span[onclick*="toggle"] {
 
 .collocn {
   margin-left: 5px;
-}
-explcn {
-  margin-left: 5px;
-  font-style: normal;
-  display: block;
 }
