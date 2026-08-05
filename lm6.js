@@ -173,7 +173,8 @@ const DOMModifier = {
           //直接跳过example/exas/def/，不处理
           parentEl.classList.contains("example") ||
           parentEl.classList.contains("exas") ||
-          parentEl.classList.contains("def")
+          parentEl.classList.contains("def") ||
+          parentEl.classList.contains("grambox")
         ) {
           skipProcess = true;
           break;
