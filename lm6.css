@@ -303,7 +303,7 @@ div > .variant {
   margin-top: 5px; /* 顶部外边距，5像素 */
   padding: 0px 2px; /* 内边距，2值写法：上下0px，左右2px */
   border-radius: 5px 5px 0 0; /* 边框圆角，5像素，左上、右上圆角 */
-  border-top: 1px solid black;
+  border-top: 1px solid black; /* 边框样式，实线，颜色为黑色 */
   border-left: 1px solid black;
   border-right: 1px solid black;
 }
